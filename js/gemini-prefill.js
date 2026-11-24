@@ -22,9 +22,6 @@
     "textarea"
   ];
 
-  const MAX_TRIES = 50; // ~15s at 300ms
-  let tries = 0;
-
   function findEditor() {
     for (const sel of SELECTORS) {
       const node = document.querySelector(sel);
@@ -35,22 +32,42 @@
 
   function fill(editor) {
     editor.focus();
-    // insertText is deprecated but still the most reliable way to type
-    // into contenteditable surfaces (fires the editor's own input path).
+    // Dispatch standard InputEvent for modern rich editors
+    try {
+      const beforeEvent = new InputEvent("beforeinput", {
+        bubbles: true,
+        cancelable: true,
+        inputType: "insertText",
+        data: q
+      });
+      editor.dispatchEvent(beforeEvent);
+    } catch { /* ignore */ }
+
+    // Fallback if beforeinput didn't populate the contenteditable
     if (!document.execCommand("insertText", false, q)) {
       editor.textContent = q;
-      editor.dispatchEvent(new InputEvent("input", { bubbles: true }));
+      editor.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: q }));
     }
   }
 
-  const timer = setInterval(() => {
-    tries += 1;
+  // Immediate check if editor is already in DOM
+  const existing = findEditor();
+  if (existing) {
+    try { fill(existing); } catch { /* ignore */ }
+    return;
+  }
+
+  // Reactive MutationObserver instead of polling setInterval
+  const observer = new MutationObserver(() => {
     const editor = findEditor();
     if (editor) {
-      clearInterval(timer);
-      try { fill(editor); } catch { /* give up quietly */ }
-    } else if (tries >= MAX_TRIES) {
-      clearInterval(timer);
+      observer.disconnect();
+      try { fill(editor); } catch { /* ignore */ }
     }
-  }, 300);
+  });
+
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  // Timeout cleanup after 15s
+  setTimeout(() => observer.disconnect(), 15000);
 })();

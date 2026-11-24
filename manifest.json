@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "GlassTab — Comet-style New Tab",
+  "name": "GlassTab — AI Glass New Tab",
   "short_name": "GlassTab",
-  "version": "1.1.0",
-  "description": "A Comet-inspired glassmorphism new tab: AI-first search bar, frosted-glass cards, quick links, weather and deep customization.",
+  "version": "1.2.0",
+  "description": "A customizable glassmorphism new tab: AI-first search bar, frosted-glass cards, quick links, weather and deep customization.",
   "permissions": ["storage", "topSites", "favicon", "bookmarks"],
   "host_permissions": [
     "https://api.open-meteo.com/*",

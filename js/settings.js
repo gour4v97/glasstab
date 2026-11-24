@@ -361,31 +361,46 @@ GT.settingsDrawer = (function () {
       settings = currentSettings;
       onChange = onChangeFn;
 
-      document.getElementById("btn-settings").addEventListener("click", api.open);
-      document.getElementById("scrim").addEventListener("click", api.close);
-      document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") api.close();
+      const btn = document.getElementById("btn-settings");
+      const drawer = document.getElementById("drawer");
+
+      btn.addEventListener("click", () => {
+        if (drawer.open) api.close();
+        else api.open();
+      });
+
+      drawer.addEventListener("close", () => {
+        btn.setAttribute("aria-expanded", "false");
+      });
+
+      // Light dismiss when clicking the native backdrop outside the drawer rect
+      drawer.addEventListener("click", (event) => {
+        const rect = drawer.getBoundingClientRect();
+        const isInDialog = (
+          event.clientX >= rect.left &&
+          event.clientX <= rect.right &&
+          event.clientY >= rect.top &&
+          event.clientY <= rect.bottom
+        );
+        if (!isInDialog) api.close();
       });
     },
 
     open() {
       build(); // rebuild so controls reflect current settings
       const drawer = document.getElementById("drawer");
-      const scrim = document.getElementById("scrim");
-      drawer.hidden = false;
-      scrim.hidden = false;
+      if (!drawer.open) {
+        drawer.showModal();
+      }
       document.getElementById("btn-settings").setAttribute("aria-expanded", "true");
-      requestAnimationFrame(() => drawer.classList.add("open"));
     },
 
     close() {
       const drawer = document.getElementById("drawer");
-      const scrim = document.getElementById("scrim");
-      if (drawer.hidden) return;
-      drawer.classList.remove("open");
-      scrim.hidden = true;
+      if (drawer.open) {
+        drawer.close();
+      }
       document.getElementById("btn-settings").setAttribute("aria-expanded", "false");
-      setTimeout(() => { drawer.hidden = true; }, 300);
     }
   };
 

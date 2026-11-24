@@ -52,7 +52,7 @@
           <span class="spark" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2l2.1 6.2L20 10l-5.9 1.8L12 18l-2.1-6.2L4 10l5.9-1.8L12 2z"/></svg>
           </span>
-          <input id="search-input" type="text" placeholder="Ask anything or search…"
+          <input id="search-input" type="search" placeholder="Ask anything or search…"
                  autocomplete="off" autocapitalize="off" spellcheck="false"
                  aria-label="Search or ask AI">
           <button type="submit" class="go-btn" title="Go" aria-label="Go">
@@ -96,8 +96,7 @@
   </div>
 
   <!-- Settings drawer -->
-  <div id="scrim" class="scrim" hidden></div>
-  <aside id="drawer" class="drawer glass" aria-label="Settings" hidden></aside>
+  <dialog id="drawer" class="drawer glass" aria-label="Settings"></dialog>
 
   <div id="toast" class="toast glass" role="status" hidden></div>
 

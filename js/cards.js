@@ -111,30 +111,43 @@ GT.cards = (function () {
 
     const form = document.createElement("form");
     form.className = "ql-form";
-    form.innerHTML =
-      '<input type="text" class="title" placeholder="Name (optional)" aria-label="Name">' +
-      '<input type="text" class="url" placeholder="example.com" aria-label="URL" required>';
+
+    const titleInput = document.createElement("input");
+    titleInput.type = "text";
+    titleInput.className = "title";
+    titleInput.placeholder = "Name (optional)";
+    titleInput.setAttribute("aria-label", "Name");
+
+    const urlInput = document.createElement("input");
+    urlInput.type = "url";
+    urlInput.className = "url";
+    urlInput.placeholder = "https://example.com";
+    urlInput.setAttribute("aria-label", "URL");
+    urlInput.required = true;
+
     const addBtn = document.createElement("button");
     addBtn.type = "submit";
     addBtn.textContent = "Add";
+
     const cancel = document.createElement("button");
     cancel.type = "button";
     cancel.className = "ghost";
     cancel.textContent = "Cancel";
     cancel.addEventListener("click", () => form.remove());
-    form.append(addBtn, cancel);
+
+    form.append(titleInput, urlInput, addBtn, cancel);
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const title = form.querySelector(".title").value.trim();
-      const url = GT.normalizeUrl(form.querySelector(".url").value);
+      const title = titleInput.value.trim();
+      const url = GT.normalizeUrl(urlInput.value);
       if (!url) return;
       settings.customLinks.push({ title, url });
       save();
     });
 
     wrap.appendChild(form);
-    form.querySelector(".url").focus();
+    urlInput.focus();
   }
 
   /* ---------- Weather (Open-Meteo, no API key) ---------- */
@@ -163,13 +176,26 @@ GT.cards = (function () {
       const temp = Math.round(data.current.temperature_2m);
       const wmo = GT.wmoFor(data.current.weather_code);
 
-      body.innerHTML = "";
+      body.textContent = "";
       const now = document.createElement("div");
       now.className = "wx-now";
-      now.innerHTML =
-        `<span class="wx-emoji">${wmo.emoji}</span>` +
-        `<span><span class="wx-temp">${temp}°C</span>` +
-        `<div class="wx-desc">${wmo.label}</div></span>`;
+
+      const emoji = document.createElement("span");
+      emoji.className = "wx-emoji";
+      emoji.textContent = wmo.emoji;
+
+      const details = document.createElement("span");
+      const tempSpan = document.createElement("span");
+      tempSpan.className = "wx-temp";
+      tempSpan.textContent = `${temp}°C`;
+
+      const desc = document.createElement("div");
+      desc.className = "wx-desc";
+      desc.textContent = wmo.label;
+
+      details.append(tempSpan, desc);
+      now.append(emoji, details);
+
       const place = document.createElement("div");
       place.className = "wx-city";
       place.textContent = city || "—";
@@ -178,7 +204,7 @@ GT.cards = (function () {
       change.textContent = "Change location";
       change.style.cssText = "background:none;border:0;cursor:pointer;padding:0;display:block;margin-top:8px;";
       change.addEventListener("click", () => {
-        body.innerHTML = "";
+        body.textContent = "";
         body.appendChild(cityForm());
       });
       body.append(now, place, change);
@@ -189,7 +215,11 @@ GT.cards = (function () {
 
   function cityForm() {
     const wrap = document.createElement("div");
-    wrap.innerHTML = '<div class="empty-note">Enter a city for local weather:</div>';
+    const note = document.createElement("div");
+    note.className = "empty-note";
+    note.textContent = "Enter a city for local weather:";
+    wrap.appendChild(note);
+
     const form = document.createElement("form");
     form.className = "wx-set";
     const input = document.createElement("input");

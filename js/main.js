@@ -50,6 +50,7 @@
     root.setProperty("--accent-h", String(h));
     root.setProperty("--accent-s", `${s}%`);
     root.setProperty("--accent-l", `${l}%`);
+    root.setProperty("--accent", state.settings.accent);
   }
 
   function applyGlass() {

@@ -26,6 +26,16 @@ GT.backgrounds = (function () {
     bg.querySelector(".bg-base").style.setProperty("--bg-base", grad.base);
     grad.blobs.forEach((color, index) => bg.style.setProperty(`--b${index + 1}`, color));
     setBlobsVisible(true);
+    // re-trigger a soft fade when palette changes without layout thrashing
+    const layer = bg.querySelector(".bg-blobs");
+    if (layer) {
+      if (layer.getAnimations && layer.getAnimations().length) {
+        layer.getAnimations().forEach((a) => { a.currentTime = 0; a.play(); });
+      } else {
+        layer.style.animation = "none";
+        requestAnimationFrame(() => { layer.style.animation = ""; });
+      }
+    }
   }
 
   async function loadImageDataUrl() {
@@ -42,7 +52,29 @@ GT.backgrounds = (function () {
     try { await chrome.storage.local.remove(IMAGE_KEY); } catch { /* ignore */ }
   }
 
-  function downscale(file) {
+  async function downscale(file) {
+    if (typeof createImageBitmap === "function" && typeof OffscreenCanvas === "function") {
+      try {
+        const bmp = await createImageBitmap(file);
+        const scale = Math.min(1, MAX_DIM / Math.max(bmp.width, bmp.height));
+        const w = Math.max(1, Math.round(bmp.width * scale));
+        const h = Math.max(1, Math.round(bmp.height * scale));
+        const canvas = new OffscreenCanvas(w, h);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(bmp, 0, 0, w, h);
+        bmp.close();
+        const blob = await canvas.convertToBlob({ type: "image/webp", quality: 0.85 });
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error("blob read failed"));
+          reader.readAsDataURL(blob);
+        });
+      } catch {
+        /* fallback to standard canvas below */
+      }
+    }
+
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(new Error("read failed"));
@@ -52,10 +84,12 @@ GT.backgrounds = (function () {
         img.onload = () => {
           const scale = Math.min(1, MAX_DIM / Math.max(img.width, img.height));
           const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.round(img.width * scale));
-          canvas.height = Math.max(1, Math.round(img.height * scale));
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", 0.85));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/webp", 0.85));
         };
         img.src = reader.result;
       };

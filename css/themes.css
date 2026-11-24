@@ -45,7 +45,18 @@ html[data-theme="auto"] {
 html[data-theme="dark"] { color-scheme: dark; }
 html[data-theme="light"] { color-scheme: light; }
 
-* { box-sizing: border-box; }
+@supports (color: hsl(from white h s l / 0.5)) {
+  :root {
+    --accent-soft: hsl(from var(--accent) h s l / 0.22);
+    --chip-active-bg: hsl(from var(--accent) h s l / 0.30);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--glass-border) transparent;
+}
 
 html, body {
   margin: 0;
