@@ -1,11 +1,17 @@
+<div align="center">
+
+<img src="icons/icon128.png" alt="GlassTab Logo" width="76" />
+
 # GlassTab — Comet-style New Tab for Brave & Chrome
+
+</div>
 
 A glassmorphism New Tab page inspired by [Comet](https://www.perplexity.ai/comet):
 an AI-first search bar over animated mesh gradients, frosted-glass cards, quick
 links, weather, and deep customization. Built as a Manifest V3 extension —
 no build step, no frameworks, no tracking.
 
-![GlassTab](assets/preview.png)
+![GlassTab Poster](assets/poster.jpg)
 
 ## Features
 
