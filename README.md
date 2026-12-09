@@ -36,6 +36,12 @@
 - Built-in Notes overlay (`index.html#notes`) with starred notes pinned to the top
 - **Keep watching** row to resume Prime Video, Netflix, and JioHotstar directly where you left off
 
+### Design & Mouse Pointer
+- Three design styles: **Crew** (portfolio-inspired kinetic glass & accent highlights), **Glass** (classic translucent frosted glass), and **Studio** (minimal dark editorial glass)
+- Custom mouse pointers: **Portfolio** (coloured arrow pointer with optional `You` tag & click ripples), **Pill** (dot pointer that morphs into an action pill on cards), or **System**
+- Figma-style **“You” hover selection box** showing element labels and live `W×H` dimensions on hover
+- Signature CREW colour swatches, wallpaper-matched accent mode, or custom colour picker
+
 ### Backup
 - Export and import your apps, modes, widgets, notes, and settings as JSON (compatible with BetterTab backups)
 

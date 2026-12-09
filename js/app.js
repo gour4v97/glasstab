@@ -16,6 +16,7 @@ import { loadGoogleAccounts } from './google-widget.js';
 import { checkForUpdate, dismissUpdate, currentVersion, REPO } from './updates.js';
 import { canUpdateInPlace, installUpdate, forgetFolder, folderName, JUST_UPDATED } from './updater.js';
 import { pictureColors, clockFillFor, swatchBg, BASE_SWATCHES } from './palette.js';
+import { initCursor, CREW_COLORS } from './cursor.js';
 
 // Built-in Notes app: a tile like any other, opening the notes overlay (index.html#notes).
 const NOTES_URL = new URL('index.html#notes', location.href).href;
@@ -57,6 +58,12 @@ const DEFAULT_SETTINGS = {
   clockCustom: '#ffb36b',  // the colour picker's choice
   wallBlur: 0,             // 0–20: how much the wallpaper is blurred
   clockFade: 0,            // 0–100: how much the clock fades out toward its bottom
+  designStyle: 'crew',     // 'crew' | 'glass' | 'studio'
+  cursorStyle: 'portfolio', // 'portfolio' | 'pill' | 'system'
+  cursorBox: true,         // Figma-style "You" hover selection box
+  cursorTag: true,         // "You" badge attached to portfolio pointer
+  cursorColor: '#2f4bff',  // CREW hex | 'wallpaper' | 'custom'
+  cursorCustom: '#ff5fc8', // custom pointer colour picker value
 };
 
 // Services that can show a "Keep watching" card. To add one: a content-script
@@ -105,7 +112,7 @@ function loadClock(st = state) {
 }
 
 // Settings that always stay the same in both modes, even with separate setups.
-const SHARED_KEYS = ['searchEngine', 'searchApps', 'searchNewTab', 'searchRemember', 'searchAnywhere', 'searchHints', 'modesOn', 'splitModes', 'showAdvanced', 'brandfetchId', 'weatherLoc', 'builtinClockTop', 'updateCheck'];
+const SHARED_KEYS = ['searchEngine', 'searchApps', 'searchNewTab', 'searchRemember', 'searchAnywhere', 'searchHints', 'modesOn', 'splitModes', 'showAdvanced', 'brandfetchId', 'weatherLoc', 'builtinClockTop', 'updateCheck', 'designStyle', 'cursorStyle', 'cursorBox', 'cursorTag', 'cursorColor', 'cursorCustom'];
 
 /**
  * Bring stored state up to date and line it up with the active mode:
@@ -214,6 +221,7 @@ function applyTypeStyle() {
   root.setProperty('--bar-scale', st.barScale / 100);
   document.body.classList.toggle('clock-mini', !!st.clockMini);
   applyClockColor();
+  cursorUI?.refresh();
   if (typeof updateArrows === 'function') requestAnimationFrame(updateArrows);
   if (typeof fitTopbar === 'function') requestAnimationFrame(fitTopbar);
 }
@@ -1412,6 +1420,7 @@ const ICON = {
   modes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16" cy="12" r="3" fill="currentColor"/></svg>',
   about: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>',
   data: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/></svg>',
+  pointer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M5 3.5l14 7.8-6.2 1.5-2.9 6.5z"/></svg>',
 };
 const pct = (v) => `${v}%`;
 const typeSlider = (key, label, min, max, step, format) => ({
@@ -1483,6 +1492,58 @@ const SETTINGS = [
         onChange: () => { applyTypeStyle(); settingsUI.refresh(); },
       },
       { type: 'buttons', buttons: [{ label: 'Reset clock', onClick: resetClock }] },
+    ],
+  },
+  {
+    id: 'design',
+    title: 'Design & Pointer',
+    icon: ICON.pointer,
+    summary: () => {
+      const ds = { crew: 'Crew', glass: 'Glass', studio: 'Studio' }[state.settings.designStyle || 'crew'];
+      const cs = { portfolio: 'Portfolio pointer', pill: 'Pill pointer', system: 'System cursor' }[state.settings.cursorStyle || 'portfolio'];
+      return `${ds} · ${cs}`;
+    },
+    items: [
+      {
+        type: 'segment', key: 'designStyle', label: 'Design style',
+        hint: () => ({
+          crew: 'Portfolio-inspired glass with vibrant CREW accent highlights',
+          glass: 'Classic translucent frosted glass',
+          studio: 'Minimal dark editorial glass',
+        }[state.settings.designStyle || 'crew']),
+        options: [{ value: 'crew', label: 'Crew' }, { value: 'glass', label: 'Glass' }, { value: 'studio', label: 'Studio' }],
+        onChange: () => cursorUI?.refresh(),
+      },
+      {
+        type: 'segment', key: 'cursorStyle', label: 'Mouse pointer',
+        hint: () => ({
+          portfolio: 'Coloured arrow pointer with click ripple',
+          pill: 'Dot cursor that morphs into an action pill on cards',
+          system: 'Standard browser mouse pointer',
+        }[state.settings.cursorStyle || 'portfolio']),
+        options: [{ value: 'portfolio', label: 'Portfolio' }, { value: 'pill', label: 'Pill' }, { value: 'system', label: 'System' }],
+        onChange: () => cursorUI?.refresh(),
+      },
+      {
+        type: 'toggle', label: 'Hover selection box',
+        hint: 'Figma-style “You” bounding box with dimensions on hover',
+        get: () => state.settings.cursorBox !== false,
+        set: (v) => { state.settings.cursorBox = v; save(); },
+        onChange: () => cursorUI?.refresh(),
+      },
+      {
+        type: 'toggle', label: 'Pointer “You” tag',
+        when: () => (state.settings.cursorStyle || 'portfolio') === 'portfolio',
+        hint: 'Small badge attached to the cursor arrow',
+        get: () => state.settings.cursorTag !== false,
+        set: (v) => { state.settings.cursorTag = v; save(); },
+        onChange: () => cursorUI?.refresh(),
+      },
+      {
+        type: 'custom',
+        render: renderPointerColors,
+        refresh: (el) => { if (!el.contains(document.activeElement)) renderPointerColors(el); },
+      },
     ],
   },
   {
@@ -1977,6 +2038,7 @@ let wallPalette = [];
 function readWallPalette() {
   wallPalette = pictureColors(wallBg);
   applyClockColor();
+  cursorUI?.refresh();
   if (sdlg.open) settingsUI.refresh();
 }
 
@@ -2002,6 +2064,58 @@ function applyClockColor() {
   const fade = (state.settings.clockFade ?? 0) / 100;
   document.body.classList.toggle('clock-fade-off', !fade);
   document.documentElement.style.setProperty('--clock-fade', fade);
+}
+
+function renderPointerColors(el) {
+  const st = state.settings;
+  const active = st.cursorColor || '#2f4bff';
+  el.innerHTML = '<div class="s-label"><div class="s-title">Accent &amp; pointer colour</div><div class="s-hint">CREW palette, wallpaper match, or pick your own</div></div><div class="pt-row" role="radiogroup" aria-label="Pointer colour"></div>';
+  const row = el.querySelector('.pt-row');
+  const mark = () => {
+    const cur = state.settings.cursorColor || '#2f4bff';
+    row.querySelectorAll('.pt-swatch').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.id === cur)));
+  };
+  const pick = (id) => {
+    st.cursorColor = id;
+    save();
+    cursorUI?.refresh();
+    mark();
+  };
+  for (const c of CREW_COLORS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pt-swatch';
+    b.dataset.id = c.id;
+    b.title = c.name;
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-label', c.name);
+    b.style.setProperty('--sc', c.id);
+    b.addEventListener('click', () => pick(c.id));
+    row.append(b);
+  }
+  const wp = document.createElement('button');
+  wp.type = 'button';
+  wp.className = 'pt-swatch pt-wall';
+  wp.dataset.id = 'wallpaper';
+  wp.title = 'Match wallpaper';
+  wp.setAttribute('role', 'radio');
+  wp.setAttribute('aria-label', 'Match wallpaper');
+  wp.addEventListener('click', () => pick('wallpaper'));
+  row.append(wp);
+
+  const lab = document.createElement('label');
+  lab.className = 'pt-swatch pt-custom';
+  lab.dataset.id = 'custom';
+  lab.title = 'Pick your own colour';
+  lab.setAttribute('role', 'radio');
+  lab.style.setProperty('--cc', st.cursorCustom || '#ff5fc8');
+  const inp = Object.assign(document.createElement('input'), { type: 'color', value: st.cursorCustom || '#ff5fc8' });
+  inp.setAttribute('aria-label', 'Pick your own pointer colour');
+  inp.addEventListener('input', () => { st.cursorCustom = inp.value; lab.style.setProperty('--cc', inp.value); pick('custom'); });
+  inp.addEventListener('click', () => { if (st.cursorColor !== 'custom') pick('custom'); });
+  lab.append(inp);
+  row.append(lab);
+  mark();
 }
 
 function renderClockColors(el) {
@@ -2807,6 +2921,8 @@ async function sayUpdated() {
   setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 400); }, 5000);
 }
 
+let cursorUI = null;
+
 async function boot() {
   store.remove('watch:youtube'); // Keep watching no longer supports YouTube
   store.remove('gacc:seen');     // the old Gmail-page account list (accounts now come from Gmail's feed)
@@ -2814,6 +2930,10 @@ async function boot() {
   const firstNotes = !got.state?.notesAdded; // Notes was just added to the bar: keep that
   state = normalize(got.state?.profiles ? got.state : freshState());
   if (state !== got.state || firstNotes) await store.set({ state });
+  cursorUI = initCursor({
+    getSettings: () => state?.settings || DEFAULT_SETTINGS,
+    getWallpaperColor: () => wallPalette[0] || '#2f4bff',
+  });
   // Load every mode's icons before widgets draw, so app folders show real icons, not letters.
   await loadIcons(state.profiles.flatMap((p) => p.apps));
   document.body.dataset.mode = state.activeProfile;
