@@ -1433,7 +1433,7 @@ const SETTINGS = [
     id: 'wallpaper',
     title: 'Wallpaper',
     icon: ICON.wallpaper,
-    summary: () => `${modesOn() ? profile().name + ': ' : ''}${currentWallRec?.name || BUILTINS[profile().wallpaper]?.name || 'Mountains'}${state.settings.wallBlur ? ' · blurred' : ''}`,
+    summary: () => `${modesOn() ? profile().name + ': ' : ''}${currentWallRec?.name || BUILTINS[profile().wallpaper]?.name || 'Shadow Blade'}${state.settings.wallBlur ? ' · blurred' : ''}`,
     items: [
       {
         type: 'custom',
@@ -1952,13 +1952,12 @@ function renderModeList() {
 
 /* ============================ wallpaper ============================ */
 
-// Built-in wallpapers. fg: a cut-out picture drawn over the clock; mask: the same photo again,
-// cut to the mask's shape (white = in front of the clock).
+// Built-in wallpapers. fg: optional cut-out picture drawn over the clock.
 const BUILTINS = {
-  builtin: { name: 'Mountains', bg: 'assets/wallpaper.jpg', fg: 'assets/wallpaper-fg.webp', thumb: 'assets/wallpaper-thumb.jpg' },
-  dusk: { name: 'Dusk', bg: 'assets/wallpaper-dusk.jpg', fg: 'assets/wallpaper-dusk-fg.webp', thumb: 'assets/wallpaper-dusk-thumb.jpg', clockTop: 20, clockFade: 30 },
-  glen: { name: 'Glen', bg: 'assets/wallpaper-glen.jpg', fg: 'assets/wallpaper-glen-fg.webp', thumb: 'assets/wallpaper-glen-thumb.jpg', clockTop: 13.5, clockFade: 20 },
-  mist: { name: 'Mist', bg: 'assets/wallpaper-mist.jpg', fg: 'assets/wallpaper-mist-fg.webp', thumb: 'assets/wallpaper-mist-thumb.jpg', clockTop: 10, clockFade: 20 },
+  builtin: { name: 'Shadow Blade', bg: 'assets/wallpaper.jpg', fg: null, thumb: 'assets/wallpaper-thumb.jpg', clockTop: 14, clockFade: 10 },
+  dusk: { name: 'Midnight Street', bg: 'assets/wallpaper-dusk.jpg', fg: null, thumb: 'assets/wallpaper-dusk-thumb.jpg', clockTop: 14, clockFade: 15 },
+  glen: { name: 'Train Crossing', bg: 'assets/wallpaper-glen.jpg', fg: null, thumb: 'assets/wallpaper-glen-thumb.jpg', clockTop: 12, clockFade: 15 },
+  mist: { name: 'Lantern Alley', bg: 'assets/wallpaper-mist.jpg', fg: null, thumb: 'assets/wallpaper-mist-thumb.jpg', clockTop: 14, clockFade: 15 },
 };
 const DEFAULT_CLOCK_TOP = 14; // vh
 let currentWallRec = null;    // the saved record of the wallpaper on screen (null = built-in)
@@ -2304,7 +2303,7 @@ async function renderWallGrid() {
       x.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>';
       x.addEventListener('click', async (e) => {
         e.stopPropagation();
-        if (!(await uiConfirm({ title: `Delete “${it.name}”?`, message: 'Modes using it switch back to Mountains.', confirmLabel: 'Delete wallpaper', danger: true }))) return;
+        if (!(await uiConfirm({ title: `Delete “${it.name}”?`, message: 'Modes using it switch back to Shadow Blade.', confirmLabel: 'Delete wallpaper', danger: true }))) return;
         await deleteWallpaper(it.id);
         for (const p of state.profiles) if (p.wallpaper === it.id) {
           if (p.wallClocks) delete p.wallClocks[it.id];

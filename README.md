@@ -6,7 +6,7 @@
 
 ### Home Screen & Clock
 - Large clock tucked **behind** hills, trees, and mountains, with the date and optional weather above it
-- Four built-in depth wallpapers (**Dusk**, **Glen**, **Mist**, and **Mountains**), each with its own clock position and fade
+- Four built-in anime wallpapers sourced from Unsplash (**Midnight Street**, **Train Crossing**, **Lantern Alley**, and **Shadow Blade**), each with its own clock position and fade
 - Clock colours automatically sampled from your wallpaper, plus Default, Dark, White, and a custom colour picker
 - Adjustable clock size, font weight, fade, height, small top-bar clock, and 12/24-hour time
 - Automatic light/dark text contrast based on wallpaper brightness
