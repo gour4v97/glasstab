@@ -1,105 +1,82 @@
-<div align="center">
+# GlassTab
 
-<img src="icons/icon128.png" alt="GlassTab Logo" width="76" />
-
-# GlassTab — Comet-style New Tab for Brave & Chrome
-
-</div>
-
-A glassmorphism New Tab page inspired by [Comet](https://www.perplexity.ai/comet):
-an AI-first search bar over animated mesh gradients, frosted-glass cards, quick
-links, weather, and deep customization. Built as a Manifest V3 extension —
-no build step, no frameworks, no tracking.
-
-![GlassTab Poster](assets/poster.jpg)
+**A calm, TV-style new tab page with a clock behind the mountains, 3D wallpaper engine, widgets, notes, and a dock of your own apps.**
 
 ## Features
 
-- ✦ **AI-first search pill** — Enter searches with your browser's default
-  engine; `Ask AI` hands off to **Gemini** (auto-prefilled via a content
-  script), Perplexity, ChatGPT, Claude, Duck.ai or a custom URL template
-- 🧊 **Real glassmorphism** — backdrop-blur cards with adjustable blur,
-  opacity and corner radius; animated mesh-gradient backgrounds (8 presets),
-  solid colors, or your own image (URL or upload)
-- 🕐 **Clock & greeting** — 12/24h, seconds, custom name
-- 🔗 **Quick links** — most-visited sites via `chrome.topSites`, plus custom
-  shortcuts; hide anything with the × button
-- 🌦️ **Weather card** — Open-Meteo, no API key, city-based (no geolocation
-  permission taken)
-- 🔖 **Recent bookmarks** card
-- 🎨 **Themes** — light / dark / auto, any accent color
-- ♿ **Accessibility** — reduce-transparency mode, honors
-  `prefers-reduced-motion`, full keyboard support (`/` focuses search,
-  `Esc` closes settings)
+### Home Screen & Clock
+- Large clock tucked **behind** hills, trees, and mountains, with the date and optional weather above it
+- Four built-in depth wallpapers (**Dusk**, **Glen**, **Mist**, and **Mountains**), each with its own clock position and fade
+- Clock colours automatically sampled from your wallpaper, plus Default, Dark, White, and a custom colour picker
+- Adjustable clock size, font weight, fade, height, small top-bar clock, and 12/24-hour time
+- Automatic light/dark text contrast based on wallpaper brightness
+- Night mode that dims the scene for late evenings
+- Wallpaper blur slider
+
+### 3D Wallpaper Engine
+- Turn any photo into a depth-layered wallpaper with the clock tucked behind the foreground subject
+- Runs completely on-device using ONNX Runtime Web + Depth Anything V2 Small (optional ~27 MB download, cached locally)
+- Adjust depth threshold, edge softness, clock height, fade, and colour, or touch up the foreground mask by hand with Add/Erase brushes
+
+### Apps & Search
+- Dock of your own apps: paste a link and the name and icon are resolved automatically
+- Switch between **Bar** and **Drawer** dock styles, drag to reorder, and navigate with the keyboard
+- Unified search bar for your apps and the web, supporting Google, Claude, ChatGPT, Gemini (with auto-prefill), Perplexity, YouTube, DuckDuckGo, Bing, Yahoo, Brave Search, Wikipedia, Google Maps, Amazon, GitHub, and Reddit
+- Start typing anywhere on the page (or press `/`) to search
+
+### Modes
+- **Chill** and **Work** modes (plus up to 5 total modes), each with its own apps, wallpaper, clock, and widgets
+- Optional **Separate setups** mode so each mode keeps its own dock, weather, and night mode settings
+
+### Widgets & Notes
+- Floating, draggable, resizable widgets with snap-to-grid or free placement and per-widget settings:
+  - To-do list, Notes, Sticky note, Pomodoro timer, World clock, Weather, Calendar, Events (ICS), App folder
+  - Gmail accounts (shows signed-in browser accounts with one-click inbox links)
+  - GitHub contributions, GitLab, Jira, and Pinterest
+- Built-in Notes overlay (`index.html#notes`) with starred notes pinned to the top
+- **Keep watching** row to resume Prime Video, Netflix, and JioHotstar directly where you left off
+
+### Backup
+- Export and import your apps, modes, widgets, notes, and settings as JSON (compatible with BetterTab backups)
 
 ## Install (Load unpacked)
 
-1. Open `brave://extensions` (or `chrome://extensions`)
+1. Open `chrome://extensions` (or `brave://extensions` / `edge://extensions`)
 2. Enable **Developer mode** (top-right toggle)
-3. Click **Load unpacked** → select this folder (`glasstab/`)
-4. Open a new tab → Brave asks *"Keep these changes?"* → click **Keep it**
+3. Click **Load unpacked** and select this folder (`glasstab-main`)
+4. Open a new tab and choose **Keep it** if prompted
 
-### Make it your home page too (one-time, 30 seconds)
+## Keyboard Shortcuts
 
-Extensions can't set the Home button programmatically. If you want Home to
-open GlassTab: Brave Settings → Appearance → turn on **Show home button** →
-enter `brave://newtab` (it will open your overridden New Tab, which is
-GlassTab).
-
-> Prefer pointing Home at the extension page directly? After loading, copy
-> the extension ID from `brave://extensions` and use
-> `chrome-extension://<YOUR_ID>/index.html` as the home URL.
-
-## Settings
-
-Click the ⚙ on the page (top-right). Everything is stored in
-`chrome.storage.sync`, so it follows your browser profile:
-
-| Section | Options |
-|---|---|
-| Appearance | theme (auto/light/dark), accent color |
-| Background | 8 mesh gradients, daily rotation, solid color, image URL/upload, dim |
-| Glass | blur 0–40px, card opacity, corner radius, reduce transparency |
-| Clock & greeting | show/hide, 12h, seconds, date, custom name |
-| Cards | quick links, weather, bookmarks |
-| Search | Enter action (search/ask AI), AI provider, custom template, new tab |
-
-## Troubleshooting
-
-### Brave's bottom "Customize Brave" bar
-
-That bar (page title + "Customize Brave" button) is stamped on extension new
-tabs by the browser itself — Chromium calls it the *NTP footer* — so the
-extension can't remove it. Three supported ways to kill it:
-
-1. **Right-click the bar → "Hide footer"** (permanent, stored in your profile
-   as the `NewTabPage.FooterVisible` pref — the cleanest fix)
-2. `brave://flags/#ntp-footer` → **Disabled** → relaunch (flag may be absent
-   on Chromium > M140)
-3. Launch Brave with `--disable-features=NtpFooter`
-
-### Still seeing the old chip ("Ask Perplexity") after updates?
-
-Reload the extension: `brave://extensions` → GlassTab → ↻ reload.
+| Key | What it does |
+| --- | --- |
+| `/` or start typing | Search apps and the web |
+| `Enter` | Open the top matching app or search |
+| `Shift` + `Enter` | Search the web directly |
+| `←` `→` | Move between apps in the dock |
+| `↑` | Open the app drawer (Drawer style) |
+| `Esc` | Close the drawer, menus, dialogs, or Notes |
+| `⌘/Ctrl` + `N` | New note (in Notes) |
+| `⌘/Ctrl` + `D` | Star the note (in Notes) |
 
 ## Privacy
 
-- No analytics, no remote code, no external requests except:
-  - `api.open-meteo.com` / `geocoding-api.open-meteo.com` (weather, only when
-    the weather card is used)
-  - favicon lookups are served locally by the browser itself
-- Uploaded background images never leave your machine (stored in
-  `chrome.storage.local`)
+- No analytics, no tracking, and no backend server.
+- Settings, apps, notes, widgets, watch history, and custom wallpapers are stored locally in `chrome.storage.local` / IndexedDB / Cache Storage.
+- External network requests are made only for features you use (weather via Open-Meteo, app icons, the optional 3D depth model from Hugging Face, and widget services you connect).
 
-## Project layout
+## Project Structure
 
 ```
-glasstab/
-├── manifest.json        # MV3
-├── index.html
-├── css/                 # themes, glass recipe, animations
-├── js/                  # defaults, backgrounds, search, cards, settings, main
-└── icons/               # generated via icons/make-icons.ps1 (GDI+)
+glasstab-main/
+├── manifest.json        # Chrome Extension Manifest V3
+├── index.html           # New Tab page
+├── styles.css           # Styles for the New Tab page
+├── engine.html/.css     # 3D Wallpaper Engine UI
+├── js/                  # Modular vanilla ES modules & content scripts
+├── icons/               # Extension icons
+├── assets/              # Built-in wallpapers, masks, and fonts
+└── vendor/ort/          # ONNX Runtime Web WASM runtime
 ```
 
 ## License
