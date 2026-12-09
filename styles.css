@@ -972,9 +972,9 @@ dialog.settings .wall-for { margin: 2px 0 8px; }
   color: var(--text);
   background: rgba(8, 12, 14, .55);
   border: 1px solid rgba(255,255,255,.1);
-  border-radius: calc(var(--wu) * .27);
-  backdrop-filter: blur(26px) saturate(150%);
-  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  border-radius: calc(var(--wu) * .27 * var(--w-radius-scale, 1));
+  backdrop-filter: blur(var(--w-blur, 26px)) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--w-blur, 26px)) saturate(150%);
   box-shadow: 0 6px 20px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.06);
   transition: box-shadow .2s, transform .2s cubic-bezier(.2,.8,.2,1), opacity .25s;
 }
@@ -1477,10 +1477,124 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
 .w-menu .wc-edit-btn:disabled { opacity: .25; }
 .wc-edit-note { margin: 2px 0 0; font-size: 12px; color: rgba(255,255,255,.5); }
 
-/* backgrounds */
+/* backgrounds & widget designs */
 .widget.bg-dark { background: rgba(8, 12, 14, .88); }
 .widget.bg-clear { background: transparent; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; text-shadow: 0 1px 8px rgba(0,0,0,.6); transition: background .2s ease; }
 .widget.bg-clear:hover { background: rgba(8, 12, 14, .35); }
+.widget.bg-crew {
+  background: rgba(14, 17, 24, .64);
+  border-color: color-mix(in srgb, var(--w-accent, var(--pt-color, #2f4bff)) 42%, rgba(255, 255, 255, .16));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .28), inset 0 1.5px 0 color-mix(in srgb, var(--w-accent, var(--pt-color, #2f4bff)) 65%, #ffffff 35%);
+}
+.widget.bg-crew:hover {
+  border-color: color-mix(in srgb, var(--w-accent, var(--pt-color, #2f4bff)) 72%, #ffffff 28%);
+}
+.widget.bg-frosted {
+  background: rgba(255, 255, 255, .18);
+  border-color: rgba(255, 255, 255, .28);
+  backdrop-filter: blur(calc(var(--w-blur, 26px) + 8px)) saturate(180%);
+  -webkit-backdrop-filter: blur(calc(var(--w-blur, 26px) + 8px)) saturate(180%);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .36);
+}
+.widget.bg-outline {
+  background: rgba(8, 12, 14, .18);
+  border: 1.5px solid color-mix(in srgb, var(--w-accent, rgba(255, 255, 255, .55)) 65%, rgba(255, 255, 255, .35));
+  backdrop-filter: blur(calc(var(--w-blur, 26px) * .5));
+  -webkit-backdrop-filter: blur(calc(var(--w-blur, 26px) * .5));
+  box-shadow: none;
+}
+.widget.has-accent:not(.bg-clear) {
+  border-color: color-mix(in srgb, var(--w-accent) 60%, rgba(255, 255, 255, .15));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .24), inset 0 2px 0 color-mix(in srgb, var(--w-accent) 78%, #ffffff 22%);
+}
+
+/* Quick customize button & bottom-right resize grip on every widget */
+.w-gear-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(12, 16, 20, .72);
+  color: rgba(255, 255, 255, .85);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(.88);
+  transition: opacity .18s ease, transform .2s var(--ease), background .15s ease, color .15s ease;
+}
+.w-gear-btn svg { width: 13px; height: 13px; }
+.widget:hover .w-gear-btn,
+.widget.w-editing .w-gear-btn,
+.w-gear-btn:focus-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+.w-gear-btn:hover { background: #ffffff; color: #0d1214; }
+.widget.theme-own .w-gear-btn {
+  background: rgba(255, 255, 255, .88);
+  color: #1d1d1f;
+  border-color: rgba(0, 0, 0, .1);
+}
+.widget.theme-own .w-gear-btn:hover { background: #1d1d1f; color: #ffffff; }
+.widget.dragging .w-gear-btn { opacity: 0; pointer-events: none; }
+
+.w-resize {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  z-index: 4;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize !important;
+  opacity: 0;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.w-resize::before {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid rgba(255, 255, 255, .65);
+  border-bottom: 2px solid rgba(255, 255, 255, .65);
+  border-bottom-right-radius: 2px;
+}
+.widget.theme-own .w-resize::before {
+  border-color: rgba(0, 0, 0, .42);
+}
+.widget:hover .w-resize,
+.w-resize:hover { opacity: 1; }
+.w-resize:hover { transform: scale(1.15); }
+.widget.dragging .w-resize { opacity: 0; pointer-events: none; }
+
+.w-resize-preview {
+  position: fixed;
+  z-index: 25;
+  pointer-events: none;
+  border-radius: calc(var(--wu) * .27 * var(--w-radius-scale, 1));
+  border: 2px dashed var(--pt-color, #2f4bff);
+  background: color-mix(in srgb, var(--pt-color, #2f4bff) 14%, transparent);
+  transition: width .16s var(--ease), height .16s var(--ease);
+}
+.w-resize-preview span {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--pt-color, #2f4bff);
+  color: var(--pt-ink, #ffffff);
+  font: 600 11.5px/1.2 Inter, system-ui, sans-serif;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .3);
+}
 
 /* to-do extras */
 .todo-progress { height: 4px; margin: 0 4px 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
@@ -1562,6 +1676,8 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
 .w-menu .s-row.w-wrap { flex-wrap: wrap; row-gap: 8px; }
 .w-menu .w-wrap .s-label { flex-basis: 100%; }
 .w-menu .w-wrap .s-seg { display: flex; width: 100%; }
+.w-menu .w-wrap .s-seg.w-seg-wrap { flex-wrap: wrap; border-radius: 14px; gap: 3px; }
+.w-menu .w-wrap .s-seg.w-seg-wrap button { flex: 1 1 calc(25% - 4px); padding: 5px 8px; }
 .w-menu .s-seg button { display: block; flex: 1; width: auto; text-align: center; padding: 5px 12px; border-radius: 999px; font: 600 12.5px Inter, system-ui, sans-serif; }
 .w-menu .s-seg button[aria-checked="true"], .w-menu .s-seg button[aria-checked="true"]:hover { background: #fff; color: #0d1214; }
 .w-input {

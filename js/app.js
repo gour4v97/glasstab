@@ -64,6 +64,10 @@ const DEFAULT_SETTINGS = {
   cursorTag: true,         // "You" badge attached to portfolio pointer
   cursorColor: '#2f4bff',  // CREW hex | 'wallpaper' | 'custom'
   cursorCustom: '#ff5fc8', // custom pointer colour picker value
+  widgetScale: 100,        // % 75..135: global widget size
+  widgetDesign: 'auto',    // 'auto' | 'glass' | 'crew' | 'frosted' | 'dark' | 'outline' | 'clear'
+  widgetRadius: 100,       // % 50..150: widget corner roundness
+  widgetBlur: 26,          // px 0..40: widget glass blur
 };
 
 // Services that can show a "Keep watching" card. To add one: a content-script
@@ -112,7 +116,7 @@ function loadClock(st = state) {
 }
 
 // Settings that always stay the same in both modes, even with separate setups.
-const SHARED_KEYS = ['searchEngine', 'searchApps', 'searchNewTab', 'searchRemember', 'searchAnywhere', 'searchHints', 'modesOn', 'splitModes', 'showAdvanced', 'brandfetchId', 'weatherLoc', 'builtinClockTop', 'updateCheck', 'designStyle', 'cursorStyle', 'cursorBox', 'cursorTag', 'cursorColor', 'cursorCustom'];
+const SHARED_KEYS = ['searchEngine', 'searchApps', 'searchNewTab', 'searchRemember', 'searchAnywhere', 'searchHints', 'modesOn', 'splitModes', 'showAdvanced', 'brandfetchId', 'weatherLoc', 'builtinClockTop', 'updateCheck', 'designStyle', 'cursorStyle', 'cursorBox', 'cursorTag', 'cursorColor', 'cursorCustom', 'widgetScale', 'widgetDesign', 'widgetRadius', 'widgetBlur'];
 
 /**
  * Bring stored state up to date and line it up with the active mode:
@@ -219,6 +223,8 @@ function applyTypeStyle() {
   root.setProperty('--wall-blur', st.wallBlur || 0);
   setClock24(st.clock24); // widgets, weather and Notes follow the clock's 12/24-hour choice
   root.setProperty('--bar-scale', st.barScale / 100);
+  root.setProperty('--w-radius-scale', (st.widgetRadius ?? 100) / 100);
+  root.setProperty('--w-blur', (st.widgetBlur ?? 26) + 'px');
   document.body.classList.toggle('clock-mini', !!st.clockMini);
   applyClockColor();
   cursorUI?.refresh();
@@ -1512,7 +1518,7 @@ const SETTINGS = [
           studio: 'Minimal dark editorial glass',
         }[state.settings.designStyle || 'crew']),
         options: [{ value: 'crew', label: 'Crew' }, { value: 'glass', label: 'Glass' }, { value: 'studio', label: 'Studio' }],
-        onChange: () => cursorUI?.refresh(),
+        onChange: () => { cursorUI?.refresh(); widgets.reset(); },
       },
       {
         type: 'segment', key: 'cursorStyle', label: 'Mouse pointer',
@@ -1638,13 +1644,58 @@ const SETTINGS = [
     id: 'widgets',
     title: 'Widgets',
     icon: ICON.widgets,
-    advanced: true,
-    summary: () => (state.settings.widgetsFree ? 'Move freely' : 'Snap to grid'),
+    summary: () => {
+      const ds = { auto: 'Auto', glass: 'Glass', crew: 'Crew', frosted: 'Frosted', dark: 'Dark', outline: 'Outline', clear: 'Clear' }[state.settings.widgetDesign || 'auto'];
+      return `${state.settings.widgetScale ?? 100}% size · ${ds}${state.settings.widgetsFree ? ' · free' : ''}`;
+    },
     items: [
       {
-        type: 'toggle', key: 'widgetsFree', label: 'Move widgets freely',
+        type: 'slider', key: 'widgetScale', label: 'Widget size', min: 75, max: 135, step: 5, format: pct,
+        hint: 'Scales every widget cleanly while keeping grid alignment',
+        onChange: () => widgets.render(),
+      },
+      {
+        type: 'custom',
+        render: (el) => {
+          el.innerHTML = '<div class="s-label"><div class="s-title">Widget design</div><div class="s-hint">Used by widgets set to Auto (right-click or hover ⚙ on any widget to override)</div></div><select class="s-select" id="widgetDesignSelect"></select>';
+          const sel = el.querySelector('select');
+          for (const [val, label] of [['auto', 'Auto (follows Design style)'], ['glass', 'Glass'], ['crew', 'Crew'], ['frosted', 'Frosted'], ['dark', 'Dark'], ['outline', 'Outline'], ['clear', 'Clear']]) {
+            sel.add(new Option(label, val));
+          }
+          sel.addEventListener('change', (e) => {
+            state.settings.widgetDesign = e.target.value;
+            save();
+            widgets.reset();
+            settingsUI.refresh();
+          });
+        },
+        refresh: () => {
+          const sel = $('#widgetDesignSelect');
+          if (sel) sel.value = state.settings.widgetDesign || 'auto';
+        },
+      },
+      { type: 'slider', key: 'widgetRadius', label: 'Corner roundness', min: 40, max: 150, step: 5, format: pct, onChange: () => applyTypeStyle() },
+      { type: 'slider', key: 'widgetBlur', label: 'Glass blur', min: 0, max: 40, step: 2, format: (v) => `${v}px`, onChange: () => applyTypeStyle() },
+      {
+        type: 'toggle', key: 'widgetsFree', label: 'Move widgets freely', advanced: true,
         hint: () => (state.settings.widgetsFree ? 'Widgets stay exactly where you drop them' : 'Widgets snap to an invisible grid that shows while you move them'),
         onChange: () => widgets.render(),
+      },
+      {
+        type: 'buttons',
+        buttons: [{
+          label: 'Reset widget style',
+          onClick: () => {
+            state.settings.widgetScale = 100;
+            state.settings.widgetDesign = 'auto';
+            state.settings.widgetRadius = 100;
+            state.settings.widgetBlur = 26;
+            save();
+            applyTypeStyle();
+            widgets.reset();
+            settingsUI.refresh();
+          },
+        }],
       },
     ],
   },

@@ -22,6 +22,7 @@ import { teamWidgets } from './team-widgets.js';
 import { googleWidgets } from './google-widget.js';
 import { fmtTime, use24 } from './timefmt.js';
 import { tidyHints } from './settings-ui.js';
+import { CREW_COLORS } from './cursor.js';
 
 // Widgets have no name heading unless their type asks for one (showName: true, e.g. To-do).
 // A type with its own switch (ownName, e.g. App folder) lets each widget choose.
@@ -55,15 +56,33 @@ function applySize(w) {
   return w.size;
 }
 
-// Themes: a widget's own look, always called "Default" (optional `theme: {}` on its type, styled with
-// .widget.type-<id>.theme-own) and then Glass, Dark and Clear (`noClear: true` drops Clear).
+// Themes: a widget's own look ("Default", optional `theme: {}` on its type, styled with
+// .widget.type-<id>.theme-own), "Auto" (follows Settings -> Widgets -> Widget design),
+// plus Glass, Crew, Frosted, Dark, Outline and Clear (`noClear: true` drops Clear).
 function themesOf(type) {
-  return [...(type.theme ? [['own', 'Default']] : []), ['glass', 'Glass'], ['dark', 'Dark'], ...(type.noClear ? [] : [['clear', 'Clear']])];
+  return [
+    ...(type.theme ? [['own', 'Default']] : []),
+    ['auto', 'Auto'],
+    ['glass', 'Glass'],
+    ['crew', 'Crew'],
+    ['frosted', 'Frosted'],
+    ['dark', 'Dark'],
+    ['outline', 'Outline'],
+    ...(type.noClear ? [] : [['clear', 'Clear']]),
+  ];
 }
 function lookOf(w) {
   const type = WIDGET_TYPES[w.type];
   const ok = themesOf(type).map(([id]) => id);
-  return ok.includes(w.bg) ? w.bg : ok[0];
+  return ok.includes(w.bg) ? w.bg : (type.theme ? 'own' : 'auto');
+}
+function resolvedLook(w, settings) {
+  const chosen = lookOf(w);
+  if (chosen !== 'auto') return chosen;
+  const g = settings?.widgetDesign || 'auto';
+  if (g === 'auto') return settings?.designStyle === 'crew' ? 'crew' : 'glass';
+  if (g === 'clear' && WIDGET_TYPES[w.type]?.noClear) return 'glass';
+  return g;
 }
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -1062,13 +1081,16 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     const fullH = Math.max(innerHeight, (screen.availHeight || innerHeight) - chrome);
     const width = viewW + (fullW - innerWidth);
     const height = (b.bottom - b.top) + (fullH - innerHeight);
-    // Start from a 2×2 about a fifth of the screen tall, then grow the cells a little
-    // so the columns fill the full width exactly, edge to edge with the top buttons.
-    // Laptop screens use a fixed 14 columns instead (see LAPTOP_COLS).
-    const small = Math.min(212, Math.max(150, fullH * 0.2));
+    // Start from a 2×2 about a fifth of the screen tall, scaled by Settings -> Widgets -> Widget size,
+    // then grow the cells a little so the columns fill the full width edge to edge with the top buttons.
+    // Laptop screens use a fixed 14 columns at 100% scale (see LAPTOP_COLS).
+    const scale = Math.min(1.4, Math.max(0.7, (getSettings?.()?.widgetScale ?? 100) / 100));
+    const baseSmall = Math.min(212, Math.max(150, fullH * 0.2));
+    const small = baseSmall * scale;
     const ratio = 2 / 9; // gap ÷ cell, so the gap is a tenth of a 2×2
-    const fitAcross = fullW < LAPTOP_W ? LAPTOP_COLS
-      : Math.max(LAPTOP_COLS, Math.floor((width / (small * 0.45) + ratio) / (1 + ratio)));
+    const baseCols = fullW < LAPTOP_W ? LAPTOP_COLS
+      : Math.max(LAPTOP_COLS, Math.floor((width / (baseSmall * 0.45) + ratio) / (1 + ratio)));
+    const fitAcross = scale === 1 ? baseCols : Math.max(6, Math.round(baseCols / scale));
     const fullUnit = width / (fitAcross + (fitAcross - 1) * ratio);
     const fullPitch = fullUnit * (1 + ratio);
     let rows = Math.floor((height + fullUnit * ratio) / fullPitch);
@@ -1304,14 +1326,21 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     const type = WIDGET_TYPES[w.type];
     const el = document.createElement('section');
     applySize(w);
-    const look = lookOf(w);
+    const look = resolvedLook(w, getSettings?.());
     el.className = `widget type-${w.type} size-${w.size}`
       + (nameShown(w) ? '' : ' no-name')
-      + (look === 'own' ? ' theme-own' : look !== 'glass' ? ' bg-' + look : '');
+      + (look === 'own' ? ' theme-own' : look !== 'glass' ? ' bg-' + look : '')
+      + (w.accent ? ' has-accent' : '');
+    if (w.accent) el.style.setProperty('--w-accent', w.accent);
     el.dataset.id = w.id;
-    // Every widget gets this same header: icon, name, count. Settings open from the right-click menu.
-    el.innerHTML = `<header class="w-head" title="Drag to move (or press and hold anywhere) · Right-click for settings"><span class="w-icon">${type.icon}</span><span class="w-name"></span><span class="w-count"></span></header><div class="w-body"></div>`;
+    // Every widget gets this same header: icon, name, count.
+    el.innerHTML = `<header class="w-head" title="Drag to move (or press and hold anywhere) · Right-click for settings"><span class="w-icon">${type.icon}</span><span class="w-name"></span><span class="w-count"></span></header><div class="w-body"></div><button type="button" class="w-gear-btn" title="Size &amp; design" aria-label="Customize widget size and design">${ICONS.gear}</button>`;
     el.querySelector('.w-name').textContent = w.data.title || type.name;
+    el.querySelector('.w-gear-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (menuFor === w) return closeMenu();
+      openMenu(w, e, 'settings');
+    });
     const count = el.querySelector('.w-count');
     type.mount(el.querySelector('.w-body'), w, {
       save, settings: getSettings, apps,
@@ -1324,7 +1353,89 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
       // 'Settings' from inside a widget (e.g. an empty world clock's 'Choose cities')
     });
     enableDrag(el, w);
+    enableResize(el, w);
     return el;
+  }
+
+  // Bottom-right corner grip for drag-resizing between a widget's supported sizes.
+  function enableResize(el, w) {
+    const sizes = WIDGET_TYPES[w.type]?.dynamicSize && w.data.compact ? [] : sizesOf(w.type);
+    if (sizes.length <= 1) return;
+    const handle = document.createElement('div');
+    handle.className = 'w-resize';
+    handle.title = 'Drag to resize';
+    handle.setAttribute('aria-hidden', 'true');
+    el.append(handle);
+
+    handle.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const g = grid();
+      const r = el.getBoundingClientRect();
+      const preview = document.createElement('div');
+      preview.className = 'w-resize-preview';
+      preview.innerHTML = '<span></span>';
+      preview.style.left = r.left + 'px';
+      preview.style.top = r.top + 'px';
+      preview.style.width = r.width + 'px';
+      preview.style.height = r.height + 'px';
+      const badge = preview.querySelector('span');
+      layer.append(preview);
+      document.body.classList.add('dragging-widget');
+
+      const pid = e.pointerId;
+      let target = w.size;
+      const pickSize = (cx, cy) => {
+        const wPx = Math.max(80, cx - r.left);
+        const hPx = Math.max(80, cy - r.top);
+        const cols = (wPx + g.gap) / g.pitch;
+        const rows = (hPx + g.gapY) / g.pitchY;
+        let best = w.size, bestDist = Infinity;
+        for (const [id] of sizes) {
+          const [cw, ch] = cellsOf(w, id);
+          const d = (cw - cols) ** 2 + (ch - rows) ** 2;
+          if (d < bestDist) { bestDist = d; best = id; }
+        }
+        return best;
+      };
+      const showPreview = (sz) => {
+        target = sz;
+        const [cw, ch] = cellsOf(w, sz);
+        preview.style.width = (cw * g.pitch - g.gap) + 'px';
+        preview.style.height = (ch * g.pitchY - g.gapY) + 'px';
+        badge.textContent = sizes.find(([id]) => id === sz)?.[1] || sz;
+      };
+      showPreview(w.size);
+
+      const move = (ev) => {
+        if (ev.pointerId !== pid) return;
+        showPreview(pickSize(ev.clientX, ev.clientY));
+      };
+      const done = (apply) => {
+        removeEventListener('pointermove', move);
+        removeEventListener('pointerup', up);
+        removeEventListener('pointercancel', cancel);
+        removeEventListener('keydown', onKey, true);
+        preview.remove();
+        document.body.classList.remove('dragging-widget');
+        if (!apply || target === w.size) return;
+        const type = WIDGET_TYPES[w.type];
+        const n = (w.data.ids || []).length;
+        if (type.dynamicSize && folderCap(target) < n) {
+          showNoRoom(`That size holds ${folderCap(target)} apps. Take some out first.`);
+          return;
+        }
+        if (resizeTo(w, target)) { save(); refresh(w); }
+      };
+      const up = (ev) => { if (ev.pointerId === pid) done(true); };
+      const cancel = (ev) => { if (ev.pointerId === pid) done(false); };
+      const onKey = (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); done(false); } };
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', up);
+      addEventListener('pointercancel', cancel);
+      addEventListener('keydown', onKey, true);
+    });
   }
 
   async function remove(w) {
@@ -1377,7 +1488,7 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     menu.hidden = true;
     menuFor = null;
   }
-  document.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target)) closeMenu(); });
+  document.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target) && !e.target.closest?.('.w-gear-btn')) closeMenu(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 
   function openMenu(w, at = null, mode = 'settings') {
@@ -1452,7 +1563,32 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
           resizeTo(w, v);
         },
       }] : []),
-      { label: 'Theme', choice: themesOf(type), get: () => lookOf(w), set: (v) => { w.bg = v; } },
+      { label: 'Design', choice: themesOf(type), get: () => lookOf(w), set: (v) => { w.bg = v; } },
+      {
+        label: 'Accent',
+        custom: (box, commitCustom) => {
+          box.classList.add('pt-row');
+          const cur = w.accent || '';
+          const addSw = (val, title, cls = '', bg = '') => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `pt-swatch ${cls}`.trim();
+            b.title = title;
+            b.setAttribute('role', 'radio');
+            b.setAttribute('aria-label', title);
+            b.setAttribute('aria-checked', String(cur === val));
+            if (bg) b.style.setProperty('--sc', bg);
+            b.addEventListener('click', () => {
+              w.accent = val || null;
+              box.querySelectorAll('.pt-swatch').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+              commitCustom();
+            });
+            box.append(b);
+          };
+          addSw('', 'Auto', 'pt-wall');
+          for (const c of CREW_COLORS) addSw(c.id, c.name, '', c.id);
+        },
+      },
     ];
     const chips = [
       ...(type.chips?.(w) || []),
@@ -1675,7 +1811,7 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     }
     if (it.choice) {
       const seg = document.createElement('div');
-      seg.className = 's-seg';
+      seg.className = 's-seg' + (it.choice.length > 4 ? ' w-seg-wrap' : '');
       seg.setAttribute('role', 'radiogroup');
       seg.setAttribute('aria-label', it.label);
       const cur = it.get();
@@ -1691,7 +1827,7 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
         });
         seg.append(b);
       }
-      if (it.choice.reduce((n, c) => n + c[1].length, 0) > 14) row.classList.add('w-wrap'); // long options go under the label
+      if (it.choice.length > 4 || it.choice.reduce((n, c) => n + c[1].length, 0) > 14) row.classList.add('w-wrap'); // long options go under the label
       row.append(labelBlock(), seg);
       return row;
     }

@@ -177,7 +177,7 @@ export function initCursor({ getSettings, getWallpaperColor }) {
 
   function shouldUseNativeCursor(el) {
     if (!el || isOverlayBlocking()) return true;
-    if (el.closest?.('input, textarea, select, [contenteditable]')) return true;
+    if (el.closest?.('input, textarea, select, [contenteditable], .w-resize')) return true;
     // Fallback if browser doesn't support top-layer popover over modal dialogs
     if (!canPopover && document.querySelector('dialog:modal')) return true;
     return false;

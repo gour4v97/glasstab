@@ -33,6 +33,7 @@
   - To-do list, Notes, Sticky note, Pomodoro timer, World clock, Weather, Calendar, Events (ICS), App folder
   - Gmail accounts (shows signed-in browser accounts with one-click inbox links)
   - GitHub contributions, GitLab, Jira, and Pinterest
+- Hover any widget for quick **⚙ Size & design** controls and a **bottom-right resize grip**, or customize global **Widget size**, **Design** (`Auto`, `Glass`, `Crew`, `Frosted`, `Dark`, `Outline`, `Clear`), **Corner roundness**, **Glass blur**, and per-widget **Accent colour** in **Settings → Widgets**
 - Built-in Notes overlay (`index.html#notes`) with starred notes pinned to the top
 - **Keep watching** row to resume Prime Video, Netflix, and JioHotstar directly where you left off
 
