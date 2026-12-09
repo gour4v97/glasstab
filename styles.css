@@ -1415,13 +1415,14 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
 }
 .fd-app img, .fd-plus {
   width: var(--icon); height: var(--icon); flex: none; display: block; object-fit: cover;
-  border-radius: calc(var(--icon) * .24);        /* same rounding as the app bar's tiles */
+  border-radius: var(--fd-radius, calc(var(--icon) * .24)); /* follows App bar -> Icon shape */
   background: #1a2226; box-shadow: 0 4px 14px rgba(0,0,0,.28), inset 0 0 0 1px rgba(255,255,255,.06);
+  transition: filter .25s ease, transform .25s var(--ease), box-shadow .25s ease;
 }
 .fd-app::after { /* gloss + edge, like the bar's icons */
   content: ''; position: absolute; left: 50%; width: var(--icon); height: var(--icon); transform: translateX(-50%);
   top: calc(50% - (var(--icon) + var(--label)) / 2);
-  border-radius: calc(var(--icon) * .24); pointer-events: none;
+  border-radius: var(--fd-radius, calc(var(--icon) * .24)); pointer-events: none;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.10);
   background: linear-gradient(to bottom, rgba(255,255,255,.08), transparent 45%);
 }
@@ -3303,4 +3304,104 @@ body[data-design="studio"] .tile:hover {
 @media (prefers-reduced-motion: reduce) {
   .gt-cursor, .you-box, .gt-cur-arrow, .gt-cur-dot, .gt-cur-chip { transition: none; }
   .gt-ripple { display: none; }
+}
+
+/* ---------- App Icon Shapes & Styles (Settings -> App bar) ---------- */
+body[data-icon-shape="rounded"]  { --tile-radius: calc(var(--tile) * .24); --fd-radius: calc(var(--icon) * .24); }
+body[data-icon-shape="squircle"] { --tile-radius: calc(var(--tile) * .35); --fd-radius: calc(var(--icon) * .35); }
+body[data-icon-shape="circle"]   { --tile-radius: 50%;                     --fd-radius: 50%; }
+body[data-icon-shape="sharp"]    { --tile-radius: calc(var(--tile) * .12); --fd-radius: calc(var(--icon) * .12); }
+
+/* Brand Glow: ambient brand shadow + vibrant rim halo on hover */
+body[data-icon-style="brand"] .tile:not(.util) img {
+  box-shadow:
+    0 8px 20px -6px color-mix(in srgb, var(--brand, var(--pt-color, #2f4bff)) 55%, transparent),
+    0 4px 12px rgba(0, 0, 0, .28),
+    inset 0 0 0 1px rgba(255, 255, 255, .14);
+  transition: box-shadow .25s ease, transform .25s var(--ease);
+}
+body[data-icon-style="brand"] .tile:not(.util):hover img,
+body[data-icon-style="brand"] .tile:not(.util):focus-visible img {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--brand, var(--pt-color, #2f4bff)) 78%, #ffffff 22%),
+    0 12px 26px -5px color-mix(in srgb, var(--brand, var(--pt-color, #2f4bff)) 70%, transparent);
+}
+body[data-icon-style="brand"] .fd-app:not(.fd-add):not(.fd-more) img {
+  box-shadow:
+    0 6px 16px -5px color-mix(in srgb, var(--brand, var(--pt-color, #2f4bff)) 55%, transparent),
+    0 4px 10px rgba(0, 0, 0, .25);
+}
+body[data-icon-style="brand"] .fd-app:not(.fd-add):not(.fd-more):hover img {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--brand, var(--pt-color, #2f4bff)) 75%, #ffffff 25%),
+    0 10px 22px -4px color-mix(in srgb, var(--brand, var(--pt-color, #2f4bff)) 70%, transparent);
+}
+
+/* Frosted Glass: translucent glass housing with brand radial tint and inset icon */
+body[data-icon-style="glass"] .tile:not(.util) {
+  background: radial-gradient(circle at 26% 20%, color-mix(in srgb, var(--brand, rgba(255, 255, 255, .35)) 26%, transparent), rgba(255, 255, 255, .09));
+  border: 1px solid rgba(255, 255, 255, .2);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .24);
+  padding: calc(var(--tile) * .13);
+}
+body[data-icon-style="glass"] .tile:not(.util):hover {
+  border-color: color-mix(in srgb, var(--brand, #ffffff) 60%, rgba(255, 255, 255, .4));
+  box-shadow: 0 12px 26px -6px color-mix(in srgb, var(--brand, rgba(0, 0, 0, .4)) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, .34);
+}
+body[data-icon-style="glass"] .tile:not(.util) img {
+  border-radius: calc(var(--tile) * .16);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .26);
+}
+body[data-icon-shape="circle"][data-icon-style="glass"] .tile:not(.util) img {
+  border-radius: 50%;
+}
+body[data-icon-style="glass"] .fd-app:not(.fd-add):not(.fd-more) img {
+  padding: calc(var(--icon) * .12);
+  background: radial-gradient(circle at 26% 20%, color-mix(in srgb, var(--brand, rgba(255, 255, 255, .35)) 26%, transparent), rgba(255, 255, 255, .1));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 6px 14px rgba(0, 0, 0, .24);
+}
+
+/* Neon Ring: deep dark tile with glowing brand border */
+body[data-icon-style="neon"] .tile:not(.util) {
+  background: rgba(10, 12, 18, .82);
+  padding: calc(var(--tile) * .13);
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--brand, var(--pt-color, #2f4bff)) 78%, #ffffff 22%),
+    0 8px 22px -6px color-mix(in srgb, var(--brand, var(--pt-color, #2f4bff)) 65%, transparent);
+}
+body[data-icon-style="neon"] .tile:not(.util):hover {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--brand, var(--pt-color, #2f4bff)) 92%, #ffffff 8%),
+    0 12px 30px -4px color-mix(in srgb, var(--brand, var(--pt-color, #2f4bff)) 85%, transparent);
+}
+body[data-icon-style="neon"] .tile:not(.util) img {
+  border-radius: calc(var(--tile) * .16);
+  box-shadow: none;
+}
+body[data-icon-shape="circle"][data-icon-style="neon"] .tile:not(.util) img {
+  border-radius: 50%;
+}
+body[data-icon-style="neon"] .fd-app:not(.fd-add):not(.fd-more) img {
+  padding: calc(var(--icon) * .11);
+  background: rgba(10, 12, 18, .82);
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--brand, var(--pt-color, #2f4bff)) 78%, #ffffff 22%),
+    0 6px 18px -5px color-mix(in srgb, var(--brand, var(--pt-color, #2f4bff)) 65%, transparent);
+}
+
+/* Monochrome: crisp grayscale at rest, full colour + brand glow on hover */
+body[data-icon-style="mono"] .tile:not(.util) img,
+body[data-icon-style="mono"] .fd-app:not(.fd-add):not(.fd-more) img {
+  filter: grayscale(1) contrast(1.06) brightness(.94);
+  transition: filter .26s ease, box-shadow .26s ease, transform .26s var(--ease);
+}
+body[data-icon-style="mono"] .tile:not(.util):hover img,
+body[data-icon-style="mono"] .tile:not(.util):focus-visible img,
+body[data-icon-style="mono"] .fd-app:not(.fd-add):not(.fd-more):hover img {
+  filter: grayscale(0) contrast(1) brightness(1);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--brand, var(--pt-color, #2f4bff)) 75%, #ffffff 25%),
+    0 10px 24px -5px color-mix(in srgb, var(--brand, var(--pt-color, #2f4bff)) 65%, transparent);
 }

@@ -23,6 +23,7 @@ import { googleWidgets } from './google-widget.js';
 import { fmtTime, use24 } from './timefmt.js';
 import { tidyHints } from './settings-ui.js';
 import { CREW_COLORS } from './cursor.js';
+import { brandColorOf } from './icons.js';
 
 // Widgets have no name heading unless their type asks for one (showName: true, e.g. To-do).
 // A type with its own switch (ownName, e.g. App folder) lets each widget choose.
@@ -480,6 +481,8 @@ export const WIDGET_TYPES = {
           a.className = 'fd-app';
           a.href = app.url;
           a.title = app.name;
+          const brand = brandColorOf(app.url);
+          if (brand) a.style.setProperty('--brand', brand);
           if (d.newTab) { a.target = '_blank'; a.rel = 'noopener'; }
           a.append(appIcon(app));
           a.insertAdjacentHTML('beforeend', `<span class="fd-name"></span><button type="button" class="fd-out" title="Remove from folder">${ICONS.x}</button>`);

@@ -20,7 +20,7 @@
 
 ### Apps & Search
 - Dock of your own apps: paste a link and the name and icon are resolved automatically
-- Switch between **Bar** and **Drawer** dock styles, drag to reorder, and navigate with the keyboard
+- Switch between **Bar** and **Drawer** dock styles, customize **Icon style** (`Brand glow`, `Frosted glass`, `Neon ring`, `Monochrome`, `Classic`) and **Icon shape** (`Rounded`, `Squircle`, `Circle`, `Sharp`), drag to reorder, and navigate with the keyboard
 - Unified search bar for your apps and the web, supporting Google, Claude, ChatGPT, Gemini (with auto-prefill), Perplexity, YouTube, DuckDuckGo, Bing, Yahoo, Brave Search, Wikipedia, Google Maps, Amazon, GitHub, and Reddit
 - Start typing anywhere on the page (or press `/`) to search
 

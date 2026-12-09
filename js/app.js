@@ -2,7 +2,7 @@ import { note } from './quiet-errors.js'; // first: keeps handled failures off c
 import * as store from './store.js';
 import {
   normalizeUrl, prettyName, scanPage, resolveIcon, resolveLocalIcon,
-  iconFromImageUrl, iconFromFile, letterTile, SOURCE_LABEL, ICON_PIPELINE,
+  iconFromImageUrl, iconFromFile, letterTile, brandColorOf, SOURCE_LABEL, ICON_PIPELINE,
 } from './icons.js';
 import { fetchCurrent, searchCities, currentPosition, iconSvg, describe } from './weather.js';
 import { buildSettings } from './settings-ui.js';
@@ -68,6 +68,8 @@ const DEFAULT_SETTINGS = {
   widgetDesign: 'auto',    // 'auto' | 'glass' | 'crew' | 'frosted' | 'dark' | 'outline' | 'clear'
   widgetRadius: 100,       // % 50..150: widget corner roundness
   widgetBlur: 26,          // px 0..40: widget glass blur
+  iconStyle: 'brand',      // 'brand' | 'glass' | 'neon' | 'mono' | 'classic'
+  iconShape: 'rounded',    // 'rounded' | 'squircle' | 'circle' | 'sharp'
 };
 
 // Services that can show a "Keep watching" card. To add one: a content-script
@@ -116,7 +118,7 @@ function loadClock(st = state) {
 }
 
 // Settings that always stay the same in both modes, even with separate setups.
-const SHARED_KEYS = ['searchEngine', 'searchApps', 'searchNewTab', 'searchRemember', 'searchAnywhere', 'searchHints', 'modesOn', 'splitModes', 'showAdvanced', 'brandfetchId', 'weatherLoc', 'builtinClockTop', 'updateCheck', 'designStyle', 'cursorStyle', 'cursorBox', 'cursorTag', 'cursorColor', 'cursorCustom', 'widgetScale', 'widgetDesign', 'widgetRadius', 'widgetBlur'];
+const SHARED_KEYS = ['searchEngine', 'searchApps', 'searchNewTab', 'searchRemember', 'searchAnywhere', 'searchHints', 'modesOn', 'splitModes', 'showAdvanced', 'brandfetchId', 'weatherLoc', 'builtinClockTop', 'updateCheck', 'designStyle', 'cursorStyle', 'cursorBox', 'cursorTag', 'cursorColor', 'cursorCustom', 'widgetScale', 'widgetDesign', 'widgetRadius', 'widgetBlur', 'iconStyle', 'iconShape'];
 
 /**
  * Bring stored state up to date and line it up with the active mode:
@@ -225,6 +227,8 @@ function applyTypeStyle() {
   root.setProperty('--bar-scale', st.barScale / 100);
   root.setProperty('--w-radius-scale', (st.widgetRadius ?? 100) / 100);
   root.setProperty('--w-blur', (st.widgetBlur ?? 26) + 'px');
+  document.body.dataset.iconStyle = st.iconStyle || 'brand';
+  document.body.dataset.iconShape = st.iconShape || 'rounded';
   document.body.classList.toggle('clock-mini', !!st.clockMini);
   applyClockColor();
   cursorUI?.refresh();
@@ -566,6 +570,8 @@ function tileFor(app) {
   const a = document.createElement('a');
   a.className = 'tile';
   a.href = app.url;
+  const brand = brandColorOf(app.url);
+  if (brand) a.style.setProperty('--brand', brand);
   if (state.settings.appsNewTab && !app.builtin) { a.target = '_blank'; a.rel = 'noopener'; }
   a.dataset.id = app.id;
   a.setAttribute('role', 'listitem');
@@ -1604,13 +1610,56 @@ const SETTINGS = [
     id: 'appbar',
     title: 'App bar',
     icon: ICON.bar,
-    summary: () => `${state.settings.barStyle === 'drawer' ? 'Drawer' : 'Bar'} · ${state.settings.barCount} icons · ${state.settings.barScale}% size`,
+    summary: () => {
+      const st = { brand: 'Brand glow', glass: 'Glass', neon: 'Neon', mono: 'Mono', classic: 'Classic' }[state.settings.iconStyle || 'brand'];
+      return `${state.settings.barStyle === 'drawer' ? 'Drawer' : 'Bar'} · ${st} · ${state.settings.barScale}%`;
+    },
     items: [
       {
         type: 'segment', key: 'barStyle', label: 'Style',
         hint: () => (state.settings.barStyle === 'drawer' ? 'First apps in the bar, the arrow opens the rest' : 'Scrolls sideways when apps don’t fit'),
         options: [{ value: 'bar', label: 'Bar' }, { value: 'drawer', label: 'Drawer' }],
         onChange: () => renderDock(),
+      },
+      {
+        type: 'custom',
+        render: (el) => {
+          el.innerHTML = '<div class="s-label"><div class="s-title">Icon style</div><div class="s-hint">Brand glow, frosted glass, neon ring, monochrome, or classic tiles</div></div><select class="s-select" id="iconStyleSelect"></select>';
+          const sel = el.querySelector('select');
+          for (const [val, label] of [['brand', 'Brand glow'], ['glass', 'Frosted glass'], ['neon', 'Neon ring'], ['mono', 'Monochrome'], ['classic', 'Classic']]) {
+            sel.add(new Option(label, val));
+          }
+          sel.addEventListener('change', (e) => {
+            state.settings.iconStyle = e.target.value;
+            save();
+            applyTypeStyle();
+            settingsUI.refresh();
+          });
+        },
+        refresh: () => {
+          const sel = $('#iconStyleSelect');
+          if (sel) sel.value = state.settings.iconStyle || 'brand';
+        },
+      },
+      {
+        type: 'custom',
+        render: (el) => {
+          el.innerHTML = '<div class="s-label"><div class="s-title">Icon shape</div><div class="s-hint">Applies to the dock, drawer, and app folders</div></div><select class="s-select" id="iconShapeSelect"></select>';
+          const sel = el.querySelector('select');
+          for (const [val, label] of [['rounded', 'Rounded'], ['squircle', 'Squircle'], ['circle', 'Circle'], ['sharp', 'Sharp']]) {
+            sel.add(new Option(label, val));
+          }
+          sel.addEventListener('change', (e) => {
+            state.settings.iconShape = e.target.value;
+            save();
+            applyTypeStyle();
+            settingsUI.refresh();
+          });
+        },
+        refresh: () => {
+          const sel = $('#iconShapeSelect');
+          if (sel) sel.value = state.settings.iconShape || 'rounded';
+        },
       },
       { type: 'slider', key: 'barScale', label: 'Bar size', min: 70, max: 150, step: 1, format: pct, onChange: () => applyTypeStyle() },
       { type: 'slider', key: 'barCount', label: 'Icons shown', min: 3, max: 16, step: 1, advanced: true, onChange: () => renderDock() },

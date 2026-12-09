@@ -49,6 +49,64 @@ export function domainOf(url) {
   return new URL(url).hostname.replace(/^www\./, '');
 }
 
+const BRAND_COLORS = [
+  [/music\.youtube\.com/i, '#ff0033'],
+  [/youtube\.com|youtu\.be/i, '#ff1a35'],
+  [/spotify\.com/i, '#1ed760'],
+  [/netflix\.com/i, '#e50914'],
+  [/primevideo\.com|amazon\.[a-z.]+\/(gp\/video|prime)/i, '#00a8e1'],
+  [/instagram\.com/i, '#e1306c'],
+  [/whatsapp\.com/i, '#25d366'],
+  [/x\.com|twitter\.com/i, '#e7e9ea'],
+  [/reddit\.com/i, '#ff4500'],
+  [/twitch\.tv/i, '#9146ff'],
+  [/disneyplus\.com/i, '#113ccf'],
+  [/hotstar\.com/i, '#1f6fe5'],
+  [/crunchyroll\.com/i, '#f47521'],
+  [/tv\.apple\.com|apple\.com/i, '#e5e7eb'],
+  [/pinterest\.com/i, '#e60023'],
+  [/mail\.google\.com/i, '#ea4335'],
+  [/calendar\.google\.com/i, '#4285f4'],
+  [/drive\.google\.com/i, '#0f9d58'],
+  [/docs\.google\.com/i, '#4285f4'],
+  [/sheets\.google\.com/i, '#0f9d58'],
+  [/meet\.google\.com/i, '#00897b'],
+  [/keep\.google\.com/i, '#fbbc04'],
+  [/gemini\.google\.com/i, '#4796e3'],
+  [/notion\.so|notion\.site/i, '#f3f4f6'],
+  [/slack\.com/i, '#e01e5a'],
+  [/github\.com/i, '#a371f7'],
+  [/gitlab\.com/i, '#fc6d26'],
+  [/figma\.com/i, '#a259ff'],
+  [/claude\.ai/i, '#d97757'],
+  [/chatgpt\.com|openai\.com/i, '#10a37f'],
+  [/perplexity\.ai/i, '#20b8cd'],
+  [/linkedin\.com/i, '#0a66c2'],
+  [/outlook\.|office\.com/i, '#0078d4'],
+  [/teams\.microsoft\.com/i, '#6264a7'],
+  [/zoom\.us/i, '#2d8cff'],
+  [/canva\.com/i, '#00c4cc'],
+  [/trello\.com/i, '#0079bf'],
+  [/atlassian\.com|jira/i, '#0052cc'],
+  [/asana\.com/i, '#f06a6a'],
+  [/linear\.app/i, '#5e6ad2'],
+  [/miro\.com/i, '#ffd02f'],
+  [/dropbox\.com/i, '#0061ff'],
+  [/airtable\.com/i, '#fcb400'],
+  [/clickup\.com/i, '#7b68ee'],
+  [/stackoverflow\.com/i, '#f48024'],
+  [/discord\.com/i, '#5865f2'],
+  [/todoist\.com/i, '#e44332'],
+  [/#notes/i, '#ffb800'],
+];
+
+/** Brand accent colour for well-known apps (used for icon glow/ring styles). */
+export function brandColorOf(url) {
+  const s = String(url || '');
+  for (const [re, color] of BRAND_COLORS) if (re.test(s)) return color;
+  return null;
+}
+
 export function prettyName(url) {
   const host = domainOf(url).split('.');
   const skip = new Set(['m', 'app', 'web', 'my', 'en', 'in', 'us', 'uk', 'www']);
