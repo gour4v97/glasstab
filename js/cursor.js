@@ -44,8 +44,10 @@ function describeTarget(el) {
     return title ? `Watch · ${title}` : 'Keep watching';
   }
   if (el.classList.contains('widget')) {
-    const head = el.querySelector('.w-title')?.textContent?.trim() || el.dataset.type || 'Widget';
-    return `Widget · ${head}`;
+    const head = el.querySelector('.w-name')?.textContent?.trim();
+    const kind = [...el.classList].find((c) => c.startsWith('type-'))?.slice(5);
+    const nice = kind ? kind.charAt(0).toUpperCase() + kind.slice(1) : 'Widget';
+    return `Widget · ${head || nice}`;
   }
   if (el.closest('.profiles') && el.tagName === 'BUTTON') {
     return `Mode · ${el.textContent.trim()}`;

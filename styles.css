@@ -3186,8 +3186,11 @@ body.gt-ptr-pill .gt-cursor.has-chip .gt-cur-chip {
   gap: 8px;
   margin-top: 8px;
 }
-.pt-swatch {
+.pt-swatch,
+.menu .pt-swatch {
   position: relative;
+  display: inline-block;
+  flex: none;
   width: 26px;
   height: 26px;
   border-radius: 50%;
@@ -3197,13 +3200,20 @@ body.gt-ptr-pill .gt-cursor.has-chip .gt-cur-chip {
   background: var(--sc, #2f4bff);
   transition: transform .15s var(--ease), border-color .15s ease, box-shadow .15s ease;
 }
-.pt-swatch:hover { transform: scale(1.1); }
-.pt-swatch[aria-checked="true"] {
+.pt-swatch:hover,
+.menu .pt-swatch:hover {
+  transform: scale(1.1);
+  background: var(--sc, #2f4bff);
+}
+.pt-swatch[aria-checked="true"],
+.menu .pt-swatch[aria-checked="true"] {
   border-color: #ffffff;
   box-shadow: 0 0 0 2px rgba(255, 255, 255, .35);
   transform: scale(1.08);
 }
-.pt-swatch.pt-wall {
+.pt-swatch.pt-wall,
+.menu .pt-swatch.pt-wall,
+.menu .pt-swatch.pt-wall:hover {
   background: conic-gradient(from 30deg, #ff4d2e, #ffb800, #9ad600, #00b884, #2f4bff, #ff5fc8, #ff4d2e);
 }
 .pt-swatch.pt-custom {

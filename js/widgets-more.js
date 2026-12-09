@@ -202,7 +202,8 @@ export const extraWidgets = {
       function shapeRing() {
         if (!card) return;
         const W = card.clientWidth, H = card.clientHeight;
-        const r = Math.max(0, parseFloat(getComputedStyle(card).borderTopLeftRadius) - 3);
+        if (!W || !H) return;
+        const r = Math.max(0, (parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0) - 3);
         const i = 3, x0 = i, y0 = i, x1 = W - i, y1 = H - i, mid = W / 2; // half the line's width, so it hugs the edge
         const dpath = `M${mid},${y0} H${x1 - r} A${r},${r} 0 0 1 ${x1},${y0 + r} V${y1 - r} A${r},${r} 0 0 1 ${x1 - r},${y1} H${x0 + r} A${r},${r} 0 0 1 ${x0},${y1 - r} V${y0 + r} A${r},${r} 0 0 1 ${x0 + r},${y0} Z`;
         ring.setAttribute('viewBox', `0 0 ${W} ${H}`);
