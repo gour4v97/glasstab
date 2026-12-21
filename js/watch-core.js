@@ -1,7 +1,6 @@
-// Shared "Keep watching" tracker for streaming sites. Each site adds a small
-// adapter (watch-youtube.js, watch-netflix.js, watch-hotstar.js) that says how
-// to find the video, its title and its artwork. Data stays in chrome.storage.local
-// under "watch:<service>".
+// Shared "Keep watching" tracker; each site adds a small adapter (watch-netflix.js,
+// watch-hotstar.js) that finds the video, title and artwork. Data stays in
+// chrome.storage.local under "watch:<service>".
 (() => {
   if (window.BetterTabWatch) return;
 

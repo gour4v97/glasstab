@@ -1,22 +1,7 @@
-// Icon pipeline.
-//
-// Order of preference:
-//   1. The App Store icon (iTunes Search API, free, no key), matched by app name
-//      and the developer's website. These are real, opaque app icons.
-//   2. The site's own app icon: PWA manifest icons (maskable first) and
-//      apple-touch-icon. Only trusted when the page didn't redirect to another
-//      host (e.g. mail.google.com → workspace.google.com would give Google's logo).
-//   3. Brandfetch "icon" (the brand's square social-profile icon), if a client ID
-//      is set. Brandfetch only allows hotlinking, so we probe it with a plain <img>
-//      and store the URL, never the image bytes.
-//   4. Large site logos (<link rel="icon"> 96px+).
-//   5. The site's favicon (Google's favicon service, then Chrome's own cache).
-//   6. A generated letter tile.
-//
-// Everything except Brandfetch is cached locally as a PNG.
-//
-// Anything with transparency, or too small to fill a tile, is placed on an
-// opaque rounded-square background so every icon looks like an app icon.
+// Icon lookup, best first: App Store icon, the site's own PWA/apple-touch icon (skipped if the
+// page redirected to another host), Brandfetch (URL only, never the bytes), large site logo,
+// favicon, letter tile. All but Brandfetch are cached locally as PNGs; transparent or small
+// icons get an opaque rounded-square backing so every tile looks like an app icon.
 
 const SIZE = 256;
 const hasChrome = typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL;
@@ -124,7 +109,6 @@ export function brandfetchUrl(pageUrl, clientId) {
   return `https://cdn.brandfetch.io/domain/${d}/w/256/h/256/fallback/404/type/icon?c=${encodeURIComponent(clientId)}`;
 }
 
-/* ---------- network helpers ---------- */
 
 async function fetchT(url, opts = {}, ms = 7000) {
   const ctrl = new AbortController();
@@ -174,7 +158,6 @@ export function probeHotlink(url, min = 64, ms = 6000) {
   });
 }
 
-/* ---------- page scan ---------- */
 
 function parseSizes(s) {
   if (!s) return 0;
@@ -244,7 +227,6 @@ export async function scanPage(pageUrl) {
   return result;
 }
 
-/* ---------- App Store icons ---------- */
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
 
@@ -299,7 +281,6 @@ function rankCandidates(cands) {
     .sort((a, b) => (order[a.kind] - order[b.kind]) || (b.size - a.size));
 }
 
-/* ---------- rendering ---------- */
 
 function analyse(img) {
   const n = 64;
@@ -458,7 +439,6 @@ export function letterTile(name) {
   return c.toDataURL('image/png');
 }
 
-/* ---------- public API ---------- */
 
 /**
  * Work out the best icon for a site.
@@ -466,7 +446,6 @@ export function letterTile(name) {
  *      or { kind: 'data', dataUrl, source } for anything cached locally.
  */
 export async function resolveIcon(pageUrl, { brandfetchId = '', skipBrandfetch = false, page = null, name = '', withBare = false } = {}) {
-  // Brandfetch is checked after the App Store and the site's own app icon.
   const brandfetch = brandfetchId && !skipBrandfetch
     ? async () => {
       const url = brandfetchUrl(pageUrl, brandfetchId);
@@ -492,7 +471,6 @@ export async function resolveLocalIcon(pageUrl, { page = null, name = '', afterO
     } catch { return null; }
   };
 
-  // 1. App Store icon.
   try {
     const art = await appStoreIconUrl(pageUrl, name || page.name || prettyName(pageUrl));
     if (art) {
@@ -501,7 +479,6 @@ export async function resolveLocalIcon(pageUrl, { page = null, name = '', afterO
     }
   } catch { /* App Store lookup is best-effort */ }
 
-  // 2. The site's own app icon (maskable PWA icon / apple-touch-icon).
   const appIcons = ranked.filter((c) => c.kind === 'maskable' || c.kind === 'touch');
   if (page.trusted !== false && !appIcons.some((c) => c.kind === 'touch')) {
     appIcons.push({ url: new URL(pageUrl).origin + '/apple-touch-icon.png', kind: 'touch' });
@@ -511,19 +488,16 @@ export async function resolveLocalIcon(pageUrl, { page = null, name = '', afterO
     if (res) return res;
   }
 
-  // 3. Brandfetch (when a client ID is set).
   if (afterOwnIcon) {
     const res = await afterOwnIcon();
     if (res) return res;
   }
 
-  // 4. Large site logos.
   for (const c of ranked.filter((x) => x.kind === 'site')) {
     const res = await tryLoad(c.url, 'site', 96);
     if (res) return res;
   }
 
-  // 5. Favicon.
   const fav = await tryLoad(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`, 'favicon', 16);
   if (fav) return fav;
   if (hasChrome) {
@@ -536,13 +510,11 @@ export async function resolveLocalIcon(pageUrl, { page = null, name = '', afterO
   return { kind: 'data', dataUrl: letterTile(name || prettyName(pageUrl)), source: 'letter' };
 }
 
-/** Custom icon from a pasted image link. */
 export async function iconFromImageUrl(url) {
   const img = await loadImage(normalizeUrl(url));
   return { kind: 'data', dataUrl: renderTile(img, 'custom'), source: 'custom' };
 }
 
-/** Custom icon from an uploaded file. */
 export async function iconFromFile(file) {
   if (!file || !file.type.startsWith('image/')) throw new Error('Pick an image file');
   const img = await decodeBlob(file);

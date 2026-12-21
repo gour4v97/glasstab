@@ -1,9 +1,5 @@
-// Team widgets: GitLab and Jira.
-//
-// Both follow the other widgets: a `connect` step in the widget's Settings panel, compact settings,
-// sizes 2×4 / 4×2 / 4×4, and an own "Default" theme. Sign-in details are kept under
-// 'gitlab:auth' and 'jira:auth' in this browser's storage only (left out of backups);
-// every widget of that kind shares them.
+// GitLab and Jira widgets. Sign-in details live under 'gitlab:auth' / 'jira:auth' in this
+// browser's storage only (left out of backups) and are shared by every widget of that kind.
 import * as store from './store.js';
 
 const I = {
@@ -13,7 +9,6 @@ const I = {
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
 };
 
-/* ---------------- shared bits ---------------- */
 
 const getAuth = async (k) => (await store.get(k))[k] || null;
 const setAuth = (k, v) => (v ? store.set({ [k]: v }) : store.remove(k));
@@ -32,7 +27,6 @@ function ago(iso) {
 }
 function dueText(day) {
   if (!day) return null;
-  // Whole days between today and the due day (by calendar date, not hours).
   const t = new Date(); t.setHours(0, 0, 0, 0);
   const days = Math.round((new Date(day + 'T00:00') - t) / 86400000);
   const text = days < 0 ? `${-days}d overdue` : days === 0 ? 'Due today' : days === 1 ? 'Due tomorrow' : `Due ${new Date(day + 'T12:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`;
@@ -151,7 +145,6 @@ function runList(body, w, api, ui, { authKey, load, render }) {
 
 const refreshEvery = (w) => ({ label: 'Refresh every', choice: [['5', '5m'], ['15', '15m'], ['30', '30m']], get: () => String(w.data.every || 15), set: (v) => { w.data.every = +v; } });
 
-/* ================= GitLab ================= */
 
 async function gl(auth, path) {
   const res = await fetch(`${auth.host}/api/v4${path}`, { headers: { 'PRIVATE-TOKEN': auth.token } });
@@ -167,7 +160,6 @@ const glHost = (s) => {
   if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
   try { const u = new URL(s); return u.origin; } catch { return null; }
 };
-// "group/project", or a project URL → "group/project"
 const glProject = (s, host) => {
   s = String(s || '').trim();
   if (!s) return '';
@@ -381,7 +373,6 @@ export const teamWidgets = {
     },
   },
 
-  /* ================= Jira ================= */
   jira: {
     name: 'Jira',
     description: 'Your issues, your sprint or the team’s sprint, with status, priority and due dates.',
@@ -488,7 +479,6 @@ export const teamWidgets = {
   },
 };
 
-/* ---------------- Jira helpers ---------------- */
 
 const JIRA_VIEWS = [
   ['mine', 'My issues'], ['sprint', 'My sprint'], ['team', 'Team sprint'],

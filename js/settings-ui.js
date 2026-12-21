@@ -1,21 +1,7 @@
-// Declarative settings panel.
-//
-// The panel is built from a schema, so adding a setting is one entry in a list:
-//
-//   { type: 'toggle', key: 'clock24', label: '24-hour clock' }
-//
-// Section:  { id, title, icon (svg string), summary(): string, advanced?, items: [...] }
-// Items (all accept `advanced: true` to hide them until Advanced is on, and `hint`):
-//   toggle   { key | get/set, label, onChange(v) }
-//   segment  { key | get/set, label, options: [{ value, label }], onChange(v) }
-//   slider   { key | get/set, label, min, max, step, format(v), onChange(v) }  — compact, one line
-//   text     { key | get/set, label, placeholder, onChange(v) }               — commits on Enter / blur
-//   buttons  { label?, buttons: [{ label, kind: 'primary'|'ghost'|'danger', onClick(btn) }] }
-//   custom   { render(el), refresh?(el) }
-//   group    { label, items: [...] }   — a collapsible "more" drop-down inside a section
-// Any item can also have `when: () => boolean` to show it only when that's true.
-//
-// `key` reads/writes ctx.settings()[key] and calls ctx.save(). `hint` may be a function.
+// Declarative settings panel: sections of items (toggle, segment, slider, text, buttons,
+// custom, group), each with label, hint, and key or get/set. `key` reads/writes
+// ctx.settings()[key] and calls ctx.save(); `advanced: true` hides an item until Advanced
+// is on, and `when()` shows it only while true.
 
 const CHEVRON = '<svg class="chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg>';
 
@@ -236,7 +222,7 @@ export function buildSettings(container, sections, ctx) {
   return { refresh: refreshAll };
 }
 
-/* ---------- long hints become an ⓘ button ----------
+/* Long hints become an ⓘ button.
    A hint that would wrap to 3 lines or more is tucked behind a small ⓘ next to the title, and
    shows in a popup on hover or keyboard focus. Shorter hints stay as they are. The tucked hint
    stays laid out (invisible, out of the flow) so it can be measured again when the panel resizes. */

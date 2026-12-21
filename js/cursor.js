@@ -25,13 +25,12 @@ function hexLuminance(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** Pick an accessible label text color (dark on bright colors like Lime/Amber, white otherwise). */
+// Dark label text on bright colours (Lime, Amber), white otherwise.
 function inkFor(color) {
   if (DARK_INK_COLORS.has(color?.toLowerCase())) return '#111216';
   return hexLuminance(color) > 0.52 ? '#111216' : '#ffffff';
 }
 
-/** Derive a concise Figma-style inspection label for an interactive element. */
 function describeTarget(el) {
   if (!el) return null;
   if (el.dataset.gtLabel) return el.dataset.gtLabel;
@@ -98,7 +97,6 @@ export function initCursor({ getSettings, getWallpaperColor }) {
   rippleLayer.setAttribute('aria-hidden', 'true');
   if (canPopover) rippleLayer.popover = 'manual';
 
-  // Figma-style "You" hover selection box
   const youBox = document.createElement('div');
   youBox.id = 'youBox';
   youBox.className = 'you-box';
@@ -190,7 +188,6 @@ export function initCursor({ getSettings, getWallpaperColor }) {
     const boxEnabled = finePointer.matches && st.cursorBox !== false;
     const style = st.cursorStyle || 'portfolio';
 
-    // Pill action chip on Watch cards or clickable tiles in pill mode
     const watch = el?.closest?.('.watch-card');
     const tile = el?.closest?.('.tile');
     let chipText = '';
@@ -201,7 +198,6 @@ export function initCursor({ getSettings, getWallpaperColor }) {
     chipEl.textContent = chipText;
     cursor.classList.toggle('has-chip', !!chipText);
 
-    // Interactive pointer highlight
     const interactive = !!el?.closest?.('a, button, summary, label, [role="button"], [role="tab"], [role="option"], .tile, .watch-card, .wall-item, .pop-tile, .wc-add');
     cursor.classList.toggle('is-hover', interactive);
 
@@ -359,7 +355,7 @@ export function initCursor({ getSettings, getWallpaperColor }) {
     if (hovered) { syncBoxRect(); schedule(); }
   }, { passive: true });
 
-  // Re-promote cursor above newly opened <dialog> modals in the top layer
+  // Newly opened dialogs join the top layer above us; re-promote to stay visible.
   const dlgObs = new MutationObserver((mutations) => {
     for (const m of mutations) {
       if (m.target?.tagName === 'DIALOG' && m.target.hasAttribute('open')) {

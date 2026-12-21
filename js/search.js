@@ -76,7 +76,7 @@ export function createSearch({ root, getApps, iconFor, getEngine, setEngine, get
     input.placeholder = root.classList.contains('open') ? e.ph : 'Search';
   }
 
-  /* ---------- open / close with a liquid squish ---------- */
+  /* open / close with a liquid squish */
   // The placeholder changes while the bar morphs, so it's hidden until the shape settles.
   let phTimer;
   function hidePlaceholder() {
@@ -103,7 +103,6 @@ export function createSearch({ root, getApps, iconFor, getEngine, setEngine, get
     renderHint();
   }
 
-  /* ---------- engine menu ---------- */
   function renderMenu() {
     menu.innerHTML = '';
     for (const e of ENGINES) {
@@ -131,7 +130,6 @@ export function createSearch({ root, getApps, iconFor, getEngine, setEngine, get
     if (on) menu.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   });
 
-  /* ---------- results ---------- */
   function update() {
     const q = input.value.trim().toLowerCase();
     const key = q;
@@ -182,7 +180,6 @@ export function createSearch({ root, getApps, iconFor, getEngine, setEngine, get
     if (app) hint.querySelector('b').textContent = app.name;
   }
 
-  /* ---------- go ---------- */
   function go(url) {
     if (getOptions().newTab) { window.open(url, '_blank', 'noopener'); close(true); input.blur(); } else location.assign(url);
   }
@@ -221,7 +218,6 @@ export function createSearch({ root, getApps, iconFor, getEngine, setEngine, get
     if (!root.contains(e.target) && root.classList.contains('open')) { input.blur(); close(true); }
   });
 
-  // Start typing anywhere on the page to search.
   document.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     if (document.querySelector('dialog[open], .notes-overlay:not([hidden])') || e.target.closest?.('input, textarea, select, [contenteditable]')) return;

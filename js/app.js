@@ -236,9 +236,8 @@ function applyTypeStyle() {
   if (typeof fitTopbar === 'function') requestAnimationFrame(fitTopbar);
 }
 
-/* ============================ state ============================ */
+/* state */
 
-// Two fixed modes. Each keeps its own list of apps.
 const MODES = [
   {
     id: 'chill', name: 'Chill',
@@ -332,7 +331,7 @@ function showIcon(id, src) {
   document.querySelectorAll(`img[data-app-icon="${CSS.escape(id)}"]`).forEach((img) => { img.src = src; });
 }
 
-/* ============================ clock ============================ */
+/* clock */
 
 const dateEl = $('#dateText');
 const clockEl = $('#clock');
@@ -355,7 +354,7 @@ function tick() {
   setTimeout(tick, 1000 - now.getMilliseconds() + 5);
 }
 
-/* ============================ top bar ============================ */
+/* top bar */
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const dockStack = $('#dockStack');
@@ -436,7 +435,6 @@ function fitTopbar() {
   body.classList.add('tb-compact');
   const smallNav = navOn ? nav.offsetWidth : 0;
   body.classList.remove('tb-compact');
-  // the small clock's width with and without the date
   const span = (els) => {
     const rs = els.filter((e) => e && e.offsetParent !== null).map((e) => e.getBoundingClientRect());
     return rs.length ? Math.max(...rs.map((x) => x.right)) - Math.min(...rs.map((x) => x.left)) : 0;
@@ -553,7 +551,7 @@ $('#nightBtn').addEventListener('click', () => {
   save();
 });
 
-/* ============================ dock ============================ */
+/* dock */
 
 const track = $('#track');
 const dock = $('#dock');
@@ -693,7 +691,7 @@ function refreshTile(app) {
   dock.querySelectorAll(`.tile[data-id="${app.id}"]`).forEach((old) => old.replaceWith(tileFor(app)));
 }
 
-/* ---------- icon queue (3 at a time) ---------- */
+/* icon queue (3 at a time) */
 
 const queue = [];
 let running = 0;
@@ -738,7 +736,7 @@ async function applyIcon(app, res) {
   save();
 }
 
-/* ---------- carousel scrolling ---------- */
+/* carousel scrolling */
 
 function updateArrows() {
   const max = track.scrollWidth - track.clientWidth;
@@ -757,7 +755,7 @@ track.addEventListener('wheel', (e) => {
   }
 }, { passive: false });
 
-/* ---------- name tooltip ---------- */
+/* name tooltip */
 
 function showTip(tile) {
   const app = findApp(tile.dataset.id);
@@ -789,7 +787,7 @@ document.addEventListener('pointerdown', (e) => {
   setDrawer(false);
 });
 
-/* ---------- keyboard: TV-style left/right ---------- */
+/* keyboard: TV-style left/right */
 
 function allTiles() { return [...dock.querySelectorAll('.tile')].filter((t) => !t.closest('[inert]')); }
 document.addEventListener('keydown', (e) => {
@@ -812,7 +810,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-/* ---------- drag to reorder ---------- */
+/* drag to reorder */
 
 let dragId = null;
 const clearDropMarks = () => dock.querySelectorAll('.drop-before,.drop-after').forEach((x) => x.classList.remove('drop-before', 'drop-after'));
@@ -835,7 +833,6 @@ dock.addEventListener('dragover', (e) => {
     const r = t.getBoundingClientRect();
     t.classList.add(e.clientX < r.left + r.width / 2 ? 'drop-before' : 'drop-after');
   }
-  // auto-scroll the bar near its edges
   if (track.contains(e.target)) {
     const tr = track.getBoundingClientRect();
     if (e.clientX < tr.left + 40) track.scrollLeft -= 12;
@@ -863,7 +860,7 @@ dock.addEventListener('dragend', () => {
   clearDropMarks();
 });
 
-/* ============================ context menu ============================ */
+/* context menu */
 
 const menu = $('#menu');
 let menuApp = null;
@@ -935,7 +932,7 @@ async function removeApp(app) {
   renderDock();
 }
 
-/* ============================ add / edit dialog ============================ */
+/* add / edit dialog */
 
 const dlg = $('#appDialog');
 const f = {
@@ -1072,7 +1069,7 @@ $('#appForm').addEventListener('submit', async (e) => {
   const tile = track.querySelector(`[data-id="${app.id}"]`);
   tile?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
 });
-/* ============================ + menu (apps / widgets) ============================ */
+/* + menu (apps / widgets) */
 
 // Popular picks. Chill leans to watching and social, Work to tools.
 const POPULAR = {
@@ -1123,7 +1120,7 @@ $('#addClose').addEventListener('click', () => addSheet.close());
 addSheet.addEventListener('click', (e) => { if (e.target === addSheet) addSheet.close(); }); // click on the backdrop
 addSheet.addEventListener('close', () => { quick.seq++; resetQuick(); });
 
-/* ---------- popular-pick icons: found like bar icons, cached briefly ---------- */
+/* popular-pick icons: found like bar icons, cached briefly */
 // Kept for two weeks then dropped; an icon moves to the app itself once it's added.
 const POP_KEY = 'popicons';
 const POP_TTL = 1000 * 60 * 60 * 24 * 14;
@@ -1172,7 +1169,7 @@ function pumpPop() {
   }
 }
 
-/* ---------- add a link, right in the sheet ---------- */
+/* add a link, right in the sheet */
 const quick = { seq: 0, url: '', icon: null, custom: false, busy: false, nameTouched: false };
 const qUrl = $('#asUrl'), qName = $('#asName'), qBtn = $('#asAddBtn'), qIcon = $('#asAddIcon'), qNote = $('#asAddNote');
 const ICON_SVG = qIcon.innerHTML;
@@ -1332,7 +1329,6 @@ async function renderPopular({ fan = false } = {}) {
     if (!popFresh(saved)) queuePopIcon(name, url, host);
     b.addEventListener('click', async () => {
       if (b.classList.contains('added')) {
-        // Ticked: untick to take it off the bar.
         const p = profile();
         p.apps = p.apps.filter((a) => hostOf(a.url) !== host);
         popAnim(b, false);
@@ -1418,7 +1414,7 @@ function renderWidgetCards() {
 
 $('#addBtn').addEventListener('click', () => openAddSheet());
 
-/* ============================ settings ============================ */
+/* settings */
 
 const sdlg = $('#settingsDialog');
 const ICON = {
@@ -1439,7 +1435,6 @@ const typeSlider = (key, label, min, max, step, format) => ({
   type: 'slider', key, label, min, max, step, format, onChange: () => applyTypeStyle(),
 });
 
-// ---- The settings, by section. Add new settings here. ----
 const SETTINGS = [
   {
     id: 'wallpaper',
@@ -2050,7 +2045,7 @@ function renderModeList() {
   box.append(add);
 }
 
-/* ============================ wallpaper ============================ */
+/* wallpaper */
 
 // Built-in wallpapers. fg: optional cut-out picture drawn over the clock.
 const BUILTINS = {
@@ -2240,11 +2235,9 @@ function renderClockColors(el) {
     b.setAttribute('role', 'radio'); b.setAttribute('aria-label', o.label);
     b.style.background = o.bg;
     b.addEventListener('click', () => pick(o.id));
-    // the small clock in the top bar is only white or dark
     if (mini && o.id !== 'white' && o.id !== 'dark') { b.disabled = true; b.classList.add('off'); }
     row.append(b);
   }
-  // 6th: your own colour
   const lab = document.createElement('label');
   lab.className = 'cc-swatch cc-custom'; lab.dataset.id = 'custom'; lab.title = 'Pick your own colour';
   lab.setAttribute('role', 'radio');
@@ -2261,7 +2254,7 @@ function renderClockColors(el) {
 
 addEventListener('resize', () => { clearTimeout(readWallBrightness.t); readWallBrightness.t = setTimeout(readWallBrightness, 300); });
 
-// Opening a new tab: the clock starts held (hidden, class="time clock-hold" in newtab.html) and
+// Opening a new tab: the clock starts held (hidden, class="time clock-hold" in index.html) and
 // rises only once it's in its real place: the wallpaper has loaded (its size sets the clock's spot
 // and size, its brightness the colour) and the fonts are in. Showing it before then made it jump.
 let clockShown = false;
@@ -2450,7 +2443,6 @@ wallFile.addEventListener('change', async () => {
   renderWallGrid();
 });
 
-// A plain photo wallpaper: no cut-out, so the clock sits in front of it.
 async function photoWallpaper(f) {
   const bmp = await createImageBitmap(f);
   const fit = async (max, q) => {
@@ -2504,7 +2496,7 @@ async function renderEngineRow() {
   }
 }
 
-/* ============================ engine overlay ============================ */
+/* engine overlay */
 
 const engineOverlay = $('#engineOverlay');
 const engineFrame = $('#engineFrame');
@@ -2528,7 +2520,7 @@ window.addEventListener('message', (e) => {
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !engineOverlay.hidden) closeEngine(); });
 engineOverlay.addEventListener('click', (e) => { if (e.target === engineOverlay) closeEngine(); });
 
-/* ============================ weather ============================ */
+/* weather */
 
 const WX_KEY = 'wx:cache';
 const WX_TTL = 15 * 60 * 1000;
@@ -2619,7 +2611,6 @@ function refreshLocationRow() {
   const loc = state.settings.weatherLoc, btn = $('#useMyLoc');
   $('#locLabel').textContent = !loc ? 'Not set: use your location or search a city'
     : loc.auto ? 'Your current location' : `${loc.name}${loc.detail ? ', ' + loc.detail : ''}`;
-  // Always there; shows when it's the one in use.
   const on = !!loc?.auto;
   btn.disabled = on;
   btn.textContent = on ? 'Using my location' : 'Use my location';
@@ -2653,7 +2644,7 @@ async function runCitySearch() {
   }
 }
 
-/* ============================ keep watching ============================ */
+/* keep watching */
 
 const WATCH_MAX_AGE = 1000 * 60 * 60 * 24 * 21; // hide after 3 weeks
 const MAX_CARDS = 3;
@@ -2830,13 +2821,12 @@ function watchCard(svc, rec) {
   return card;
 }
 
-/* ============================ search ============================ */
+/* search */
 
 const searchEl = $('#search');
 let tabEngine = null;
 const searchUI = createSearch({
   root: searchEl,
-  // Apps from every mode, the current mode's first, without duplicates.
   getApps: () => {
     const seen = new Set();
     const order = [profile(), ...state.profiles.filter((p) => p !== profile())];
@@ -2859,7 +2849,7 @@ function applySearchOn() {
   flip(() => [searchEl, continueEl], () => { searchEl.hidden = hide; }, { enter: booted });
 }
 
-/* ============================ widgets ============================ */
+/* widgets */
 
 const widgetLayer = $('#widgetLayer');
 // Edge stacks stop just above the bar and the Keep watching cards.
@@ -2888,7 +2878,6 @@ const widgets = createWidgetLayer({
   save,
   getSettings: () => state.settings,
   apps: { all: () => profile().apps, onBar: barApps, icon: iconSrc, changed: () => renderDock() },
-  // The other modes, for a widget's right-click "Move to …".
   modes: {
     others: () => (modesOn() ? state.profiles.filter((p) => p.id !== state.activeProfile).map((p) => ({ id: p.id, name: p.name })) : []),
     listOf: (id) => { const p = state.profiles.find((x) => x.id === id); return p ? (p.widgets = p.widgets || []) : null; },
@@ -2910,7 +2899,7 @@ const widgets = createWidgetLayer({
   },
 });
 
-/* ============================ boot ============================ */
+/* boot */
 
 // Look again when you come back to the tab (e.g. after opening Gmail).
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state) addGoogleFolder(); });
@@ -2928,7 +2917,7 @@ async function addGoogleFolder() {
   }
 }
 
-/* ---------- "A new version is out" (js/updates.js) ---------- */
+/* "A new version is out" (js/updates.js) */
 let appVersion = '', updateFound = null, updateHint = 'Checks for a new version once a day', updateFolder = '';
 folderName().then((n) => { updateFolder = n; }).catch(() => {});
 currentVersion().then((v) => { appVersion = v; });
@@ -2982,7 +2971,6 @@ const askForFolder = () => uiConfirm({
   confirmLabel: 'Choose folder',
 });
 
-// "Update now" (js/updater.js): writes the new release into the GlassTab folder, then reloads.
 async function runUpdate(rel, note, btn) {
   const sub = note?.querySelector('.upd-sub'), bar = note?.querySelector('.upd-bar');
   const say = (t, bad = false) => { if (sub) { sub.textContent = t; sub.classList.toggle('upd-err', bad); } else if (bad) uiAlert({ title: 'Couldn’t update', message: t }); };
@@ -3004,7 +2992,6 @@ async function runUpdate(rel, note, btn) {
     say(`${e?.message || 'The update didn’t finish.'} You can also use Download.`, true);
   }
 }
-// After an update: a short confirmation on the next new tab.
 async function sayUpdated() {
   const v = (await store.get(JUST_UPDATED))[JUST_UPDATED];
   if (!v) return;
@@ -3056,7 +3043,6 @@ async function boot() {
   setTimeout(() => sayUpdated(), 900);
 
   setTimeout(() => { booted = true; }, 600);
-  // Notes opens from its tile, search or a folder via #notes.
   const notesFromHash = () => {
     if (location.hash !== '#notes') return;
     history.replaceState(null, '', location.pathname + location.search);

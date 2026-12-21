@@ -1,17 +1,7 @@
-// "Update now": installs a new release straight from GitHub, for BetterTab loaded with
-// "Load unpacked" (the browser doesn't update those by itself).
-//
-//  1. The first time, you pick the BetterTab folder and allow BetterTab to edit it (browsers never
-//     let a page change files without that). The folder is remembered; the browser may ask to
-//     allow editing again on a later update.
-//  2. The release's zip is downloaded from GitHub and unpacked here, in the browser.
-//  3. Its files are written over the old ones (manifest.json last), then BetterTab reloads itself.
-//
-// Your settings, notes and wallpapers live in the browser, not the folder, so they stay.
-// Safety checks: the folder must be the BetterTab that's running (same name and version), it must
-// not be a code project (no .git), and the zip must hold BetterTab at the release's version.
-//
-// Not for a store install: the Chrome Web Store doesn't allow extensions to replace their own code.
+// "Update now" for GlassTab loaded unpacked: downloads the release zip from GitHub and writes
+// it over the folder you picked (manifest.json last), then reloads. Settings live in the
+// browser, not the folder. Refuses folders that aren't this install or look like a code
+// project. Not for store installs.
 import { unzip } from './unzip.js';
 import { compareVersions, currentVersion } from './updates.js';
 import * as store from './store.js';
@@ -22,7 +12,7 @@ export const JUST_UPDATED = 'upd:just';
 /** True where "Update now" can work: an extension page in a browser with folder access. */
 export const canUpdateInPlace = () => typeof window.showDirectoryPicker === 'function' && !!globalThis.chrome?.runtime?.reload;
 
-/* ---------- the remembered folder (a handle kept in IndexedDB) ---------- */
+/* the remembered folder (a handle kept in IndexedDB) */
 function db() {
   return new Promise((resolve, reject) => {
     const r = indexedDB.open(DB, 1);
@@ -80,7 +70,7 @@ async function folderToUpdate(beforePick) {
   return dir;
 }
 
-/* ---------- download, unpack, write ---------- */
+/* download, unpack, write */
 async function download(url, onProgress) {
   const r = await fetch(url, { credentials: 'omit', cache: 'no-store' });
   if (!r.ok) throw new Error(`Couldn’t download the update (${r.status}).`);
@@ -97,7 +87,7 @@ async function download(url, onProgress) {
   return new Blob(parts).arrayBuffer();
 }
 
-/** The zip's files with its top folder ("BetterTab/…") taken off. */
+/** The zip's files with its top folder ("GlassTab/…") taken off. */
 export function stripTop(files) {
   const names = [...files.keys()];
   const top = names.length && names.every((n) => n.includes('/')) ? names[0].split('/')[0] + '/' : '';
@@ -126,7 +116,7 @@ export async function writeFiles(dir, files, onProgress) {
 /**
  * Install release rel ({ version, download }). onStep(text, fraction) reports progress
  * (fraction 0–1 of the whole update, or null while waiting on you).
- * Resolves just before BetterTab reloads itself; throws an Error with a message for the person.
+ * Resolves just before GlassTab reloads itself; throws an Error with a message for the person.
  */
 export async function installUpdate(rel, onStep = () => {}, { beforePick } = {}) {
   if (!canUpdateInPlace()) throw new Error('This browser can’t update GlassTab in place. Use Download instead.');

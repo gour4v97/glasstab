@@ -1,15 +1,6 @@
-// Keeps Chrome's extensions page free of false alarms.
-//
-// chrome://extensions lists everything an extension logs at warning or error level, and every
-// promise that fails without a .catch(), as an "error". Most failures here are expected and
-// already handled (a site with no icon, an offline weather check, a retry that then worked), so:
-//
-//  1. Handled failures are logged with note(), at the console's Verbose level only. Never use
-//     console.warn / console.error for something the page already deals with.
-//  2. A failed request that slipped past a .catch() (aborted, offline, blocked) is caught here and
-//     noted the same way, instead of showing up as "Uncaught (in promise)". Real bugs still show.
-//
-// Imported first by app.js and engine.js.
+// Keeps chrome://extensions free of false alarms: handled failures go through note() at
+// Verbose level only (never console.warn/error), and stray rejected promises are noted the
+// same way. Real bugs still show. Imported first by app.js and engine.js.
 
 export const note = (...args) => console.debug('[GlassTab]', ...args);
 

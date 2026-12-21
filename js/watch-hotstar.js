@@ -1,12 +1,6 @@
-// JioHotstar adapter. JioHotstar is a single-page app whose page title and preview
-// tags say "JioHotstar - Watch TV Shows, Movies…" on every page (and re-downloading
-// a page returns none at all), so names and artwork come from elsewhere:
-//   1. While you browse, every episode / movie card is remembered by its content id:
-//      its title (the artwork's alt text), "S20 E81" and its thumbnail.
-//   2. On the watch page, the content id in the address is looked up there.
-//   3. Fallbacks: the player's own "S1 E2" text, the show / episode names in the
-//      address (/shows/<show>/<id>/<episode>/<id>/watch), and the page's preview
-//      image when it belongs to this page.
+// JioHotstar adapter. Its page title and preview tags are the same on every page, so titles
+// and artwork are remembered from episode/movie cards while browsing (by content id) and
+// looked up on the watch page, with the player's own text and the address as fallbacks.
 (() => {
   const W = window.BetterTabWatch;
   if (!W || window.__betterTabHotstar) return;
@@ -39,7 +33,6 @@
   const bigger = (src) => src.replace(/\/image\/upload\/[^/]*\//, '/image/upload/f_auto,w_640/');
   const seText = (t) => { const m = String(t || '').match(/\bS(\d+)\s*[·.:]?\s*E(\d+)\b/); return m ? { season: +m[1], episode: +m[2] } : null; };
 
-  /* ---------- 1. remember cards while browsing ---------- */
   let saveTimer = null;
   function learn() {
     let changed = false;
@@ -78,7 +71,6 @@
   }
   loaded.then(() => { learn(); setInterval(learn, 4000); });
 
-  /* ---------- 3. what the player itself shows ---------- */
   // "S20 E81" text that isn't inside a card link (cards are links).
   function playerEpisode() {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

@@ -1,11 +1,6 @@
-// Runs on Prime Video pages. Records what you're watching and how far in,
-// so the new tab page can offer "Keep watching". Data stays in chrome.storage.local.
-//
-// Prime Video is a single-page app: moving between titles doesn't reload the page,
-// so <meta og:image> in the live document can still describe the *first* title you
-// opened. To keep the thumbnail and text in sync, the artwork is read from a fresh
-// copy of the current title's page (fetched once per title) and only used when its
-// title matches what's playing.
+// Records what's playing on Prime Video for "Keep watching". Prime is a single-page app, so
+// og:image can still describe the first title opened; artwork is read from a fresh copy of
+// the current title's page and used only when its title matches.
 (() => {
   if (window.__betterTabPrime) return;
   window.__betterTabPrime = true;
@@ -27,7 +22,6 @@
     if (area === 'local' && changes.state) enabled = readEnabled(changes.state.newValue);
   });
 
-  /* ---------- helpers ---------- */
 
   const norm = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
   const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
@@ -55,7 +49,7 @@
     return best;
   }
 
-  /* ---------- title + artwork for the current page (fresh, per title) ---------- */
+  /* title + artwork for the current page (fresh, per title) */
 
   const pageInfo = new Map();      // path -> Promise<{ title, poster } | null>
   const posterByTitle = new Map(); // norm(title) -> poster, learned this session
@@ -78,7 +72,6 @@
     return pageInfo.get(path);
   }
 
-  /* ---------- what's playing ---------- */
 
   function playerTitle() {
     for (const sel of ['.atvwebplayersdk-title-text', '[class*="atvwebplayersdk-title"]']) {
@@ -143,7 +136,6 @@
     };
   }
 
-  /* ---------- saving ---------- */
 
   let saving = false;
   async function save(force = false) {
@@ -167,7 +159,6 @@
     }
   }
 
-  // Warm up artwork as soon as you land on a title's page.
   let lastPath = '';
   setInterval(() => {
     if (location.pathname !== lastPath) {

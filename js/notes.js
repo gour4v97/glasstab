@@ -9,7 +9,6 @@ const KEY = 'notes';
 const STAR = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3.8l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
 const uid = () => Math.random().toString(36).slice(2, 10);
 
-// The Notes app's own icon: a glossy notepad with a golden top (assets/notes-icon.svg).
 export const NOTES_ICON = new URL('../assets/notes-icon.svg', import.meta.url).href;
 export const NOTES_LOGO = NOTES_ICON;
 
@@ -99,7 +98,6 @@ function edit(patch) {
   const n = cur();
   if (!n) return;
   Object.assign(n, patch, { at: Date.now() });
-  // the note being edited moves to the top
   data.list = [n, ...data.list.filter((x) => x !== n)];
   persist();
   drawList();
@@ -111,7 +109,6 @@ function toggleStar(n) {
   persist();
   glide(() => drawList());
   drawStarMain(true);
-  // a little pop on the star that was pressed
   const btn = panel.querySelector(`.nt-item[data-id="${n.id}"] .nt-star`);
   if (btn && n.star && !reducedMotion()) btn.animate([{ transform: 'scale(.6) rotate(-30deg)' }, { transform: 'scale(1.35) rotate(8deg)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,1.4,.5,1)' });
 }
@@ -151,7 +148,6 @@ async function removeNote(n) {
   if (!blank(n) && !(await uiConfirm({ title: 'Delete this note?', message: `“${titleOf(n)}” will be deleted.`, confirmLabel: 'Delete', danger: true }))) return;
   const li = panel.querySelector(`.nt-item[data-id="${n.id}"]`);
   if (li && !reducedMotion()) {
-    // fold the note away before the rest close the gap
     await li.animate([{ opacity: 1, height: li.offsetHeight + 'px', transform: 'none' }, { opacity: 0, height: '0px', paddingTop: '0px', paddingBottom: '0px', transform: 'translateX(-24px)' }],
       { duration: 260, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.catch(() => {});
   }
@@ -215,7 +211,6 @@ function draw() {
   drawList();
   drawMeta();
   drawStarMain();
-  // the editor slides in fresh for each note
   const ed = panel.querySelector('.nt-editor');
   if (n && ed.dataset.id !== n.id && !reducedMotion()) ed.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
   ed.dataset.id = n?.id || '';
@@ -232,7 +227,6 @@ export async function openNotes(id = null, { create: makeNew = false } = {}) {
   if (wasOpen) return;
   panel.hidden = false;
   requestAnimationFrame(() => panel.classList.add('in'));
-  // the list fans in, one note after another
   if (!reducedMotion()) panel.querySelectorAll('.nt-item, .nt-group').forEach((el, i) => el.animate(
     [{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }],
     { duration: 380, delay: 120 + Math.min(i, 12) * 35, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));

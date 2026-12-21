@@ -25,10 +25,8 @@ let small = null;            // { w, h, data } photo pixels at preview size
 let threshold = 0.5, softness = 0.2;
 let brush = 'off';
 let settings = {};
-// Clock colour and fade, saved to the mode along with the wallpaper.
 let clockColor = 'default', clockCustom = '#ffb36b', palette = [];
 
-/* ---------------- setup ---------------- */
 
 // Opened as an overlay on the new tab: talk to the parent instead of navigating.
 const OVERLAY = new URLSearchParams(location.search).has('overlay') && window.parent !== window;
@@ -74,7 +72,6 @@ async function showStart() {
   if (!installed) $('#stageHint').textContent = 'Download the engine to start.';
 }
 
-/* ---------------- download ---------------- */
 
 $('#dlBtn').addEventListener('click', async () => {
   const btn = $('#dlBtn'), bar = $('#dlProgress'), err = $('#dlError');
@@ -95,7 +92,6 @@ $('#dlBtn').addEventListener('click', async () => {
   }
 });
 
-/* ---------------- choosing a photo ---------------- */
 
 $('#fileInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) openPhoto(f); });
 for (const ev of ['dragenter', 'dragover']) stage.addEventListener(ev, (e) => { e.preventDefault(); $('#drop').classList.add('over'); });
@@ -223,7 +219,6 @@ function decode(file) {
   });
 }
 
-/* ---------------- depth ---------------- */
 
 async function estimateDepth(photo, side = 518) {
   // Depth Anything expects the short side ≈ 518 px, both sides multiples of 14.
@@ -297,7 +292,7 @@ function blankEdits() {
   return c;
 }
 
-/* ---------------- alpha (foreground mask) ---------------- */
+/* alpha (foreground mask) */
 
 function scaled(source, w, h) {
   const c = document.createElement('canvas');
@@ -310,7 +305,6 @@ function scaled(source, w, h) {
 
 const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
 
-/** Writes the foreground alpha into `rgba` (w × h, the photo's pixels). */
 function applyAlpha(rgba, w, h, tint = false) {
   const dep = scaled(depthC, w, h);
   const ed = scaled(editsC, w, h);
@@ -330,7 +324,6 @@ function applyAlpha(rgba, w, h, tint = false) {
   }
 }
 
-/* ---------------- preview ---------------- */
 
 // Same rule as the new tab: the clock's height is a % of the photo's height, and its size
 // follows the photo, so it lands in the same place in the scene on any screen.
@@ -391,7 +384,6 @@ function draw() {
 
 new ResizeObserver(() => { if (img) { prepareSmall(); render(); } }).observe(stage);
 
-/* ---------------- controls ---------------- */
 
 function syncOutputs() {
   $('#depthOut').textContent = $('#depth').value;
@@ -410,7 +402,6 @@ function syncOutputs() {
   $('#clockColorOut').textContent = { default: 'White', white: 'White', dark: 'Dark', custom: 'Your own' }[clockColor] || 'From the photo';
 }
 
-/** Default, Dark, five colours from the photo, and a colour picker as the sixth. */
 function renderColors() {
   const row = $('#ccRow');
   row.replaceChildren();
@@ -457,7 +448,6 @@ for (const b of document.querySelectorAll('#brushSeg button')) {
 }
 $('#clearEdits').addEventListener('click', () => { if (img) { editsC = blankEdits(); render(); } });
 
-/* ---------------- brush ---------------- */
 
 let painting = false, last = null;
 
@@ -517,7 +507,6 @@ stage.addEventListener('pointermove', (ev) => { drawCursor(ev); if (painting) st
 stage.addEventListener('pointerup', () => { painting = false; last = null; });
 stage.addEventListener('pointerleave', () => { if (!painting) clearCursor(); });
 
-/* ---------------- save ---------------- */
 
 const toBlob = (c, type, q) => new Promise((r) => c.toBlob(r, type, q));
 
@@ -582,7 +571,6 @@ $('#saveBtn').addEventListener('click', async () => {
   }
 });
 
-/* ---------------- start ---------------- */
 
 loadSettings();
 showStart();

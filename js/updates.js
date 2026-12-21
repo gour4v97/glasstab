@@ -1,9 +1,5 @@
-// "A new version is out": once a day BetterTab asks GitHub for the latest release and, when it's
-// newer than the version installed, the new tab shows a small notice with What's new and Download.
-// It can only tell you: an extension loaded with "Load unpacked" isn't updated by the browser.
-//
-// The only request is to api.github.com (public, no sign-in), and it sends nothing about you.
-// Versions compare by their numbers: manifest "1.0.0" vs a release tagged "v1" or "v1.0.0".
+// Once a day GlassTab asks GitHub for the latest release and shows a small notice if it's
+// newer. The only request is to api.github.com (public, no sign-in); it sends nothing.
 import * as store from './store.js';
 import { note } from './quiet-errors.js';
 
@@ -13,7 +9,6 @@ const KEY = 'upd:last';            // { at, latest } — the last check, so it r
 const DISMISSED = 'upd:dismissed'; // the version whose notice you closed
 const DAY = 24 * 60 * 60 * 1000;
 
-/** The installed version, from the manifest. */
 export async function currentVersion() {
   try { if (globalThis.chrome?.runtime?.getManifest) return chrome.runtime.getManifest().version; } catch { /* not an extension page */ }
   try { return (await (await fetch('manifest.json', { cache: 'no-store' })).json()).version; } catch { return '0'; }

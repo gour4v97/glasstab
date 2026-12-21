@@ -10,7 +10,6 @@
   const watchId = () => (location.pathname.match(/^\/watch\/(\d+)/) || [])[1] || null;
   const seen = new Map(); // watch id -> { title, ep }
 
-  // Learn title → box art while browsing.
   let art = {};
   if (W.alive()) chrome.storage.local.get(ART_KEY).then((r) => { art = r[ART_KEY] || {}; }).catch(() => {});
   function learnArt() {
@@ -29,7 +28,6 @@
   }
   setInterval(learnArt, 4000);
 
-  // Remember the title whenever the player overlay shows it.
   function readOverlay() {
     const id = watchId();
     if (!id) return;

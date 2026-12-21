@@ -1,12 +1,6 @@
-// Pinterest for the Pinterest widget.
-//
-// Pins always come from Pinterest's public RSS feeds (newest pins first, ~25 per feed).
-// Which feeds:
-//   - Links:   public accounts or boards you paste in. No sign-in.
-//   - Account: sign in with your own Pinterest developer app; we read the people and
-//              boards you follow and show their newest pins. (Pinterest's API has no
-//              home feed, so this is the closest thing to "new pins for me".)
-// The sign-in token stays in this browser's extension storage and is left out of backups.
+// Pinterest widget data: pins come from public RSS feeds (~25 per feed), either pasted
+// account/board links or, after sign-in with your own Pinterest app, the people and boards
+// you follow. The token stays in extension storage and is left out of backups.
 import * as store from './store.js';
 
 const AUTH_KEY = 'pinterest:auth';            // { appId, secret, token, refresh, expiresAt, username }
@@ -19,7 +13,6 @@ const SCOPES = 'user_accounts:read,boards:read,pins:read';
 
 const feedCache = new Map();                  // feed url -> { at, pins }
 
-/* ---------------- links → feeds ---------------- */
 
 /** "user", "@user", "user/board", or a pinterest.com profile / board link → { feed, label } (null if it isn't one). */
 export function toFeed(input) {
@@ -43,7 +36,6 @@ export function toFeed(input) {
     : { feed: `https://www.pinterest.com/${user}/feed.rss`, label: `@${user}` };
 }
 
-/* ---------------- reading feeds ---------------- */
 
 async function readFeed({ feed, label }, force = false) {
   const hit = feedCache.get(feed);
@@ -69,7 +61,6 @@ async function readFeed({ feed, label }, force = false) {
   return pins;
 }
 
-/** Newest pins across feeds, without duplicates. */
 export async function loadPins(feeds, { max = 9, force = false } = {}) {
   const results = await Promise.allSettled(feeds.map((f) => readFeed(f, force)));
   const failed = feeds.filter((_, i) => results[i].status === 'rejected').map((f) => f.label);
@@ -81,7 +72,6 @@ export async function loadPins(feeds, { max = 9, force = false } = {}) {
   return { pins, failed };
 }
 
-/* ---------------- sign-in (your own Pinterest app) ---------------- */
 
 export const canSignIn = () => typeof chrome !== 'undefined' && !!chrome.identity?.launchWebAuthFlow;
 export const redirectUrl = () => (canSignIn() ? chrome.identity.getRedirectURL('pinterest') : '');
@@ -109,7 +99,6 @@ async function tokenRequest(auth, params) {
   };
 }
 
-/** Opens Pinterest's sign-in window. Returns the username. */
 export async function signIn(appId, secret) {
   if (!canSignIn()) throw new Error('Sign-in works when GlassTab runs as a Chrome extension.');
   appId = String(appId || '').trim();

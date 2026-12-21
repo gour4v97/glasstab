@@ -30,7 +30,7 @@ h1 { margin: 0; font-size: 19px; font-weight: 650; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; padding: 16px 28px 32px; align-items: start; }
 @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
 
-/* ---------- stage ---------- */
+/* stage */
 .stage {
   position: relative; width: 100%;
   aspect-ratio: var(--screen-ratio, 16 / 10);
@@ -75,7 +75,7 @@ h1 { margin: 0; font-size: 19px; font-weight: 650; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .stage-hint { color: var(--muted); font-size: 12.5px; margin: 10px 4px 0; }
 
-/* ---------- panel ---------- */
+/* panel */
 .panel { display: grid; gap: 14px; }
 #editPanel { display: grid; gap: 14px; }
 .card { background: var(--card); border: 1px solid var(--stroke); border-radius: 16px; padding: 16px; }

@@ -1,20 +1,7 @@
-// Floating widgets: drag anywhere, snap and stack along the left and right edges.
-//
-// To add a widget type, add an entry to WIDGET_TYPES:
-//   name, description, icon (svg), create() → initial data, mount(body, widget, api),
-//   optional size: one of WIDGET_SIZES (otherwise 2×4),
-//   optional sizes: the sizes it makes sense in, e.g. ['2x2', '4x2'] (otherwise all but the tall 2×4),
-//   Sizes read columns × rows: 4x2 is 4 across and 2 down (wide), 2x4 is 2 across and 4 down (tall).
-//   optional settings(widget) → extra rows for the widget's gear menu, each one of
-//     { label, get(), set(v) }                 a toggle
-//     { label, text: true, get(), set(v) }     a text field
-//     { label, run() }                         a button (closes the menu)
-// Every widget uses the same four sizes on one grid. Do not invent a new width.
-//   2×2 small square, 2×4 wide (4 cells across, 2 down), 4×4 large square, 6×4 extra wide.
-// 8×4 would cover the clock on a laptop, so the widest is 6×4.
-// A 2×2 is about a fifth of the window's height, and the gap is a tenth of that.
-// Widgets snap to the grid unless "Move widgets freely" is on in Settings.
-// api: { save(), setCount(text), settings(), apps }
+// Floating widgets: drag anywhere, snap to the grid unless "Move widgets freely" is on.
+// Types live in WIDGET_TYPES (name, icon, create(), mount(body, widget, api), optional
+// size/sizes/settings). Sizes are columns × rows — 2x2, 2x4, 4x2, 4x4; 4x4 is the largest
+// (legacy 6x4 maps to it). api: { save(), setCount(text), settings(), apps }.
 import { uiConfirm } from './ui-dialog.js';
 import * as P from './pinterest.js';
 import { extraWidgets } from './widgets-more.js';
@@ -45,7 +32,6 @@ const LAPTOP_COLS = 14;
 const FULL_TEXT = 'Widget space is full. Remove a widget to add another';
 const cellCount = (w) => { const [a, d] = CELLS[w.size] || CELLS['4x2']; return a * d; };
 const usedCells = (list, except) => list.reduce((n, x) => n + (x === except ? 0 : cellCount(x)), 0);
-// The sizes a widget type offers (optional `sizes` on its entry), in WIDGET_SIZES order.
 const sizesOf = (type) => WIDGET_SIZES.filter(([id]) => (WIDGET_TYPES[type]?.sizes ? WIDGET_TYPES[type].sizes.includes(id) : id !== '2x4'));
 function applySize(w) {
   if (LEGACY_SIZE[w.size]) w.size = LEGACY_SIZE[w.size];
@@ -102,13 +88,13 @@ const ICONS = {
   grip: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></g></svg>',
 };
 
-/* ---------------- widget types ---------------- */
+/* widget types */
 
 const HERE_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const MAX_CITIES = 4;
 
 export const WIDGET_TYPES = {
-  /* ---------- to-do ---------- */
+  /* to-do */
   todo: {
     showName: true, // the one widget with a title
     name: 'To-do',
@@ -206,7 +192,6 @@ export const WIDGET_TYPES = {
             li.classList.toggle('done', it.done);
             edit(li, it);
           });
-          // drag to reorder
           li.addEventListener('dragstart', (e) => { dragId = it.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', it.text); li.classList.add('dragging'); });
           li.addEventListener('dragend', () => { dragId = null; draw(); });
           li.addEventListener('dragover', (e) => {
@@ -334,7 +319,7 @@ export const WIDGET_TYPES = {
     ],
   },
 
-  /* ---------- world clock ---------- */
+  /* world clock */
   worldclock: {
     name: 'World clock',
     description: 'Times for up to 4 cities. One city gets a big clock with a day line.',
@@ -356,7 +341,6 @@ export const WIDGET_TYPES = {
       function draw() {
         list.innerHTML = '';
         const n = rows().length;
-        // One city: the big clock with a day line. More: a stack of rows, each with its own day bar.
         const solo = n === 1;
         list.className = 'wcx-list' + (solo ? ' solo' : ' stack') + (!solo && d.layout === 'grid' ? ' grid' : '');
         for (const c of rows()) {
@@ -436,7 +420,7 @@ export const WIDGET_TYPES = {
     },
   },
 
-  /* ---------- app folder ---------- */
+  /* app folder */
   // Two layouts (Settings → Layout):
   //   Expanded: grows on its own: 2×2 holds 4 apps, then 4×2, 4×4.
   //   Compact:  always 2×2. Three apps and a "More" tile that opens the whole folder in a popup
@@ -474,7 +458,6 @@ export const WIDGET_TYPES = {
         if (w.size !== before) api.refresh?.(); // rebuild so the widget's size class updates
         else draw();
       }
-      // One app tile: icon, name, an × to take it out, and drag to reorder.
       function tile(id, list = grid) {
           const app = all().find((a) => a.id === id);
           const a = document.createElement('a');
@@ -494,7 +477,6 @@ export const WIDGET_TYPES = {
             d.ids = (d.ids || []).filter((x) => x !== id);
             changed();
           });
-          // drag to reorder inside the folder
           a.addEventListener('dragstart', (e) => { dragId = id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/uri-list', app.url); a.classList.add('dragging'); });
           a.addEventListener('dragend', () => { dragId = null; draw(); });
           a.addEventListener('dragover', (e) => {
@@ -548,7 +530,6 @@ export const WIDGET_TYPES = {
         }
         api.setCount(n ? `${n} app${n === 1 ? '' : 's'}` : '');
       }
-      // "More": a tiny preview of the next apps; opens the whole folder.
       function moreTile(rest) {
         const b = document.createElement('button');
         b.type = 'button';
@@ -563,7 +544,6 @@ export const WIDGET_TYPES = {
         return b;
       }
 
-      // The whole folder in a popup that grows out of the widget, in the widget's own look.
       function openPop() {
         const cardEl = card();
         if (!cardEl || pop) return;
@@ -587,13 +567,11 @@ export const WIDGET_TYPES = {
           el.querySelector('.fd-pop-count').textContent = `${ids.length} app${ids.length === 1 ? '' : 's'}`;
           place();
         };
-        // Centred on the widget, kept on screen.
         const place = () => {
           const r = cardEl.getBoundingClientRect(), pw = el.offsetWidth, ph = el.offsetHeight;
           el.style.left = Math.max(8, Math.min(r.left + r.width / 2 - pw / 2, innerWidth - pw - 8)) + 'px';
           el.style.top = Math.max(8, Math.min(r.top + r.height / 2 - ph / 2, innerHeight - ph - 8)) + 'px';
         };
-        // Grows out of the widget's own box (and shrinks back into it).
         const fromCard = () => {
           const r = cardEl.getBoundingClientRect(), p = el.getBoundingClientRect();
           return `translate(${r.left - p.left}px, ${r.top - p.top}px) scale(${r.width / p.width}, ${r.height / p.height})`;
@@ -620,7 +598,6 @@ export const WIDGET_TYPES = {
         list.querySelector('.fd-app')?.focus({ preventScroll: true });
       }
 
-      // Drag an app from the bar onto the folder.
       const card = () => body.closest('.widget');
       body.addEventListener('dragover', (e) => {
         if (!e.dataTransfer.types.includes('application/x-app-id')) return;
@@ -665,7 +642,7 @@ export const WIDGET_TYPES = {
   },
 };
 
-/* ---------- Pinterest ---------- */
+/* Pinterest */
 const pinMemo = new Map(); // widget id -> last pins, so a settings change redraws instantly
 
 Object.assign(WIDGET_TYPES, extraWidgets, teamWidgets, googleWidgets);
@@ -763,7 +740,6 @@ WIDGET_TYPES.pinterest = {
     { label: 'Titles', title: 'Always show pin titles (otherwise on hover)', get: () => !!w.data.titles, set: (v) => { w.data.titles = v; } },
     { label: 'Source', title: 'Which account or board each pin is from', get: () => !!w.data.showSource, set: (v) => { w.data.showSource = v; } },
   ],
-  // Right-click → Settings, or the button in the widget.
   connect: {
     title: 'Connect Pinterest',
     render(box, w, { changed, redraw, close }) {
@@ -805,7 +781,6 @@ function ago(t) {
   return days < 60 ? `${days}d ago` : new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' });
 }
 
-// Links mode: paste profiles or boards.
 function linkEditor(box, w, changed) {
   const d = w.data;
   box.className = 'pn-edit';
@@ -847,7 +822,6 @@ function linkEditor(box, w, changed) {
   draw();
 }
 
-// Account mode: sign in with your own Pinterest developer app.
 async function accountEditor(box, w, changed, redraw) {
   box.className = 'pn-edit';
   box.innerHTML = '<p class="pn-hint">Loading…</p>';
@@ -910,7 +884,7 @@ async function accountEditor(box, w, changed, redraw) {
   });
 }
 
-/* ---------------- world clock helpers ---------------- */
+/* world clock helpers */
 
 // Older versions kept plain time zones and "hideDiff".
 function migrateClock(d) {
@@ -921,7 +895,6 @@ function migrateClock(d) {
 }
 const cityOf = (tz) => CITIES.find((c) => c[1] === tz)?.[0] || tz.split('/').pop().replace(/_/g, ' ');
 
-// The city list inside the world clock's settings: rename, reorder, remove, add.
 function cityEditor(box, d, changed) {
   box.className = 'wc-edit';
   const draw = () => {
@@ -983,7 +956,6 @@ function cityEditor(box, d, changed) {
 }
 
 
-// [city, IANA time zone]
 const CITIES = [
   ['Honolulu', 'Pacific/Honolulu'], ['Anchorage', 'America/Anchorage'], ['Los Angeles', 'America/Los_Angeles'],
   ['Vancouver', 'America/Vancouver'], ['Denver', 'America/Denver'], ['Mexico City', 'America/Mexico_City'],
@@ -1025,13 +997,11 @@ function findCities(text, taken) {
     .sort((a, b) => b[1] - a[1]).slice(0, 6).map((x) => x[0]);
 }
 
-// Minutes ahead of UTC in a time zone right now.
 function offsetMin(date, tz) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
     .formatToParts(date).map((x) => [x.type, +x.value]));
   return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - date.getTime()) / 60000);
 }
-// -1, 0 or 1: the zone's calendar day compared with here.
 function dayDiff(date, tz) {
   const ymd = (o) => new Intl.DateTimeFormat('en-CA', { ...o, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
   const a = ymd({ timeZone: tz }), b = ymd({});
@@ -1042,10 +1012,9 @@ function fmtHrs(min) {
   return m ? `${h}h ${m}m` : `${h}h`;
 }
 
-/* ---------------- layer ---------------- */
+/* layer */
 
 export function createWidgetLayer({ layer, getList, save, getBounds, getSettings, apps, modes }) {
-  // The area widgets may occupy: below the mode switcher, above the cards and bar.
   const bounds = (opts) => (getBounds ? getBounds(opts) : { left: 8, top: 8, right: innerWidth - 8, bottom: innerHeight - 8 });
   function clampTo(x, y, w, h) {
     const b = bounds();
@@ -1058,7 +1027,7 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
   const free = layer.querySelector('.w-free');
   const mounted = new Map(); // id -> element
 
-  /* ---------- the grid ---------- */
+  /* the grid */
   const gridOn = () => !getSettings?.()?.widgetsFree;
   const cellsOf = (w, size = w.size) => CELLS[size] || CELLS['4x2'];
   const cellsEl = document.createElement('div');
@@ -1076,7 +1045,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
   hbar.className = 'w-hbar';
   hbar.innerHTML = '<span></span>';
   layer.append(hbar);
-  // Columns and the full-screen cell size for widget-area bounds b, and how many rows fit.
   function measure(b) {
     const viewW = b.right - b.left;
     const chrome = Math.max(0, outerHeight - innerHeight);
@@ -1106,11 +1074,9 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
       const u = Math.min(fullUnit, height / (n + (n - 1) * tight));
       if (u >= fullUnit * 0.93) { rows = n; unit = u; ratioY = (height - n * u) / ((n - 1) * u); }
     }
-    // Columns still fill the full width edge to edge.
     const ratioX = (width - fitAcross * unit) / ((fitAcross - 1) * unit);
     return { viewW, ratioX, ratioY, fitAcross, fullUnit: unit, rows };
   }
-  // Can the placed widgets all fit on an across × down grid, placed the way renderGrid does?
   function packs(across, down) {
     const g = { across, down };
     const placed = [];
@@ -1124,7 +1090,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     }
     return true;
   }
-  // How many cells the widget area holds on this screen, as if Keep watching were off.
   function capacity() {
     const m = measure(bounds({ noWatch: true }));
     return m.fitAcross * Math.max(2, m.rows);
@@ -1212,7 +1177,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     const on = gridOn() && view.maxX > 0;
     hbar.hidden = !on;
     if (!on) return;
-    // A short bar, centred under the widgets with some room around it.
     const barW = Math.min(220, Math.max(90, view.viewW * 0.3));
     hbar.style.left = (view.left + (view.viewW - barW) / 2) + 'px';
     hbar.style.width = barW + 'px';
@@ -1274,7 +1238,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     for (let i = 0; i < cw; i++) for (let j = 0; j < ch; j++) if (taken.has(`${x + i},${y + j}`)) return false;
     return true;
   }
-  // The free spot closest to (x, y), or null when the widget fits nowhere.
   function nearestSpot(g, taken, x, y, cw, ch) {
     let best = null, bestD = Infinity;
     for (let gy = 0; gy + ch <= g.down; gy++) {
@@ -1285,7 +1248,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     }
     return best;
   }
-  // Where a widget wants to be: its cell, or for older layouts, near its old edge or spot.
   function wantOf(g, w, cw) {
     if (w.gx != null) return { x: w.gx, y: w.gy };
     if (w.dock === 'left') return { x: 0, y: 0 };
@@ -1299,12 +1261,10 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     return fitsAt(g, taken, want.x, want.y, cw, ch) ? want : nearestSpot(g, taken, want.x, want.y, cw, ch);
   }
   const cellPx = (g, p) => ({ x: g.left + p.x * g.pitch, y: g.top + p.y * g.pitchY });
-  // App folder: how many apps fit, and the next size up when it's full.
   const FOLDER_SIZES = ['2x2', '4x2', '4x4'];
   const folderCols = (size) => (size === '6x4' ? 6 : size === '2x2' || size === '2x4' ? 2 : 4);
   const folderRows = (size) => (size === '2x2' || size === '4x2' ? 2 : 4);
   const folderCap = (size) => folderCols(size) * folderRows(size);
-  // Grow the folder until it can hold n apps. False when the page has no room.
   function fitFolder(w, n) {
     while (folderCap(w.size) < n) {
       const i = FOLDER_SIZES.indexOf(w.size === '2x4' ? '4x2' : w.size); // tall grows to 4x4 next
@@ -1314,7 +1274,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     return true;
   }
 
-  // Size changes from the gear menu. False when the bigger size has no room.
   function resizeTo(w, size) {
     if (usedCells(getList(), w) + cellCount({ size }) > Math.max(capacity(), usedCells(getList()))) { showNoRoom(FULL_TEXT); return false; }
     if (!gridOn()) { w.size = size; return true; }
@@ -1336,7 +1295,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
       + (w.accent ? ' has-accent' : '');
     if (w.accent) el.style.setProperty('--w-accent', w.accent);
     el.dataset.id = w.id;
-    // Every widget gets this same header: icon, name, count.
     el.innerHTML = `<header class="w-head" title="Drag to move (or press and hold anywhere) · Right-click for settings"><span class="w-icon">${type.icon}</span><span class="w-name"></span><span class="w-count"></span></header><div class="w-body"></div><button type="button" class="w-gear-btn" title="Size &amp; design" aria-label="Customize widget size and design">${ICONS.gear}</button>`;
     el.querySelector('.w-name').textContent = w.data.title || type.name;
     el.querySelector('.w-gear-btn').addEventListener('click', (e) => {
@@ -1353,14 +1311,12 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
       openPicker: (at) => openPicker(w, at),
       refresh: () => refresh(w),
       connect: () => openConnect(w),
-      // 'Settings' from inside a widget (e.g. an empty world clock's 'Choose cities')
     });
     enableDrag(el, w);
     enableResize(el, w);
     return el;
   }
 
-  // Bottom-right corner grip for drag-resizing between a widget's supported sizes.
   function enableResize(el, w) {
     const sizes = WIDGET_TYPES[w.type]?.dynamicSize && w.data.compact ? [] : sizesOf(w.type);
     if (sizes.length <= 1) return;
@@ -1449,7 +1405,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     save(); render();
   }
 
-  // Redraw one widget after a setting changed, keeping its place.
   function refresh(w) {
     const old = mounted.get(w.id);
     if (!old) return;
@@ -1461,7 +1416,7 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     if (menuFor === w) { el.classList.add('w-editing'); placeMenu(w); }
   }
 
-  /* ---------- settings menu (one, shared by every widget) ---------- */
+  /* settings menu (one, shared by every widget) */
   const menu = document.createElement('div');
   menu.className = 'menu w-menu';
   menu.setAttribute('role', 'dialog');
@@ -1469,7 +1424,7 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
   menu.hidden = true;
   document.body.append(menu);
   let menuFor = null;
-  /* ---------- Settings (what the widget shows) and Appearance (how it looks) ---------- */
+  /* Settings (what the widget shows) and Appearance (how it looks) */
   // Both open beside the widget. Settings is wider when it needs to be (connecting a calendar, Pinterest).
   // A type with `connect: { title, render(box, w, { done, close, changed, redraw }) }` shows that first in Settings.
   let menuMode = 'settings';
@@ -1541,7 +1496,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
       if (innerHeight - r.bottom - gap - 8 >= mh) { box.style.left = left; box.style.top = r.bottom + gap + 'px'; return; }
       if (r.top - gap - 8 >= mh) { box.style.left = left; box.style.top = r.top - gap - mh + 'px'; return; }
     }
-    // No room around it: at the pointer, or over the widget's corner.
     const x = at?.clientX ?? r?.right ?? innerWidth / 2;
     const y = at?.clientY ?? r?.top ?? 8;
     box.style.left = Math.max(8, Math.min(x - mw, innerWidth - mw - 8)) + 'px';
@@ -1550,7 +1504,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
 
   function drawMenu(w) {
     const type = WIDGET_TYPES[w.type];
-    // The widget's own settings first, then how it looks. On/off things share one row of pills.
     const own = type.settings?.(w, { apps, openPicker: () => openPicker(w), fitFolder: (n) => fitFolder(w, n) }) || [];
     const sizes = type.dynamicSize && w.data.compact ? [] : sizesOf(w.type); // a compact folder is always 2×2
     if (menuMode === 'edit') return drawEdit(w, type, own);
@@ -1633,7 +1586,7 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     for (const it of own) menu.append(menuRow(w, it));
   }
 
-  /* ---------- App folder: "Add apps" popup (same look as the settings menu) ---------- */
+  /* App folder: "Add apps" popup (same look as the settings menu) */
   const picker = document.createElement('div');
   picker.className = 'menu w-menu fd-picker';
   picker.setAttribute('role', 'dialog');
@@ -1672,7 +1625,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     find.focus({ preventScroll: true });
   }
 
-  // This folder's apps (ticked) first, then the rest of your apps, filtered by the search box.
   function drawPicker(w) {
     const list = picker.querySelector('.fd-pick-list');
     const q = picker.querySelector('.fd-find').value.trim().toLowerCase();
@@ -1791,7 +1743,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     const row = document.createElement(it.choice ? 'div' : 'label');
     row.className = 's-row';
     if (it.stepper) {
-      // − value + : for numbers like minutes
       const { min = 0, max = 99, step = 1, unit = '', zero } = it.stepper;
       const row = document.createElement('div');
       row.className = 's-row';
@@ -1922,7 +1873,7 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     getList().filter((w) => w.dock === 'free').forEach((w) => mounted.has(w.id) && place(mounted.get(w.id), w));
   });
 
-  /* ---------- moving ---------- */
+  /* moving */
   // The top of the widget is the handle. Buttons, fields, and the title stay clickable.
   const toast = document.createElement('div');
   toast.className = 'w-toast';
@@ -1950,7 +1901,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
       const x = e.clientX - r.left, y = e.clientY - r.top;
       const onHead = y <= 44;
       const onEdge = x <= EDGE || y <= EDGE || r.width - x <= EDGE || r.height - y <= EDGE;
-      // leave scrollbars alone
       const t = e.target;
       if (t !== el && t.scrollHeight > t.clientHeight && e.offsetX >= t.clientWidth) return;
       if (!onHead && !onEdge) { holdToLift(el, w, e); return; }
@@ -1961,7 +1911,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
         off();
         getSelection()?.removeAllRanges();
         startMove(el, w, e);
-        // catch up to where the pointer already is
         dispatchEvent(new PointerEvent('pointermove', { pointerId: pid, clientX: ev.clientX, clientY: ev.clientY, bubbles: true }));
       };
       addEventListener('pointermove', wait);
@@ -2049,7 +1998,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     const g = grid();
     const [cw, ch] = cellsOf(w);
     const taken = takenBy(getList(), w);
-    // Letting go without moving puts it back where it was.
     let target = snapping && w.gx != null && fitsAt(g, taken, w.gx, w.gy, cw, ch) ? { x: w.gx, y: w.gy } : null;
     if (snapping) {
       slot.style.width = (cw * g.pitch - g.gap) + 'px';
@@ -2089,7 +2037,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
       const from = el.getBoundingClientRect();
       cleanup();
       if (!snapping) {
-        // Free mode: it stays exactly where you let go.
         w.dock = 'free';
         w.x = from.left / innerWidth;
         w.y = from.top / innerHeight;
@@ -2120,7 +2067,7 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     document.body.classList.add('dragging-widget'); // no text selection while dragging
   }
 
-  /* ---------- right-click menu ---------- */
+  /* right-click menu */
   const ctxMenu = document.createElement('div');
   ctxMenu.className = 'menu';
   ctxMenu.setAttribute('role', 'menu');
@@ -2147,7 +2094,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     const moveItem = others.length === 1
       ? `<button type="button" role="menuitem" data-act="mode" data-mode="${others[0].id}"></button>`
       : others.length > 1 ? '<button type="button" role="menuitem" data-act="move-to">Move to…</button>' : '';
-    // Types with colours (sticky note): a row of swatches first.
     const colors = WIDGET_TYPES[w.type]?.colors;
     const swatches = colors ? '<div class="ctx-swatches" role="radiogroup" aria-label="Colour">'
       + colors.map(([c, name]) => `<button type="button" role="radio" data-act="color" data-color="${c}" title="${name}" aria-label="${name}" aria-checked="${(w.data.color || colors[0][0]) === c}" style="--sw:${c}"></button>`).join('')
@@ -2177,7 +2123,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
       return;
     }
     if (act === 'move-to') {
-      // Swap the menu for the list of modes, in place.
       ctxMenu.innerHTML = '<div class="ctx-title">Move to</div>';
       for (const m of modes.others()) {
         const b = document.createElement('button');
@@ -2222,7 +2167,6 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
     showNoRoom(`Moved to ${name}`);
   }
 
-  // New widgets go in the free spot nearest the top right.
   function add(type) {
     const list = getList();
     const spec = WIDGET_TYPES[type];

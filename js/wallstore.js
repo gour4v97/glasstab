@@ -1,7 +1,6 @@
 // Wallpapers (IndexedDB) and the downloadable 3D Wallpaper Engine model (Cache Storage).
 // Shared by the new tab page and the engine page — both run on the extension's origin.
 
-/* ---------------- wallpapers ---------------- */
 
 const DB_NAME = 'glasstab';
 const DB_VERSION = 1;
@@ -43,7 +42,6 @@ export async function listWallpapers() {
   return (all || []).sort((a, b) => a.createdAt - b.createdAt);
 }
 
-/* ---------------- engine model ---------------- */
 
 // Depth Anything V2 Small (Apache-2.0), 8-bit quantised ONNX export — about 27 MB.
 // "model_quantized" is the variant Transformers.js uses by default in browsers.
@@ -61,7 +59,6 @@ export async function engineInstalled() {
   }
 }
 
-/** Download the model once, reporting progress (0–1). Resolves when cached. */
 export async function downloadEngine(onProgress = () => {}, signal) {
   const res = await fetch(MODEL_URL, { signal, credentials: 'omit' });
   if (!res.ok || !res.body) throw new Error(`Download failed (${res.status})`);
@@ -95,7 +92,6 @@ export async function loadModelBytes() {
   return new Uint8Array(await r.arrayBuffer());
 }
 
-/** Remove the model (wallpapers you already made are kept). */
 export async function removeEngine() {
   await caches.delete(CACHE);
   for (const old of OLD_CACHES) await caches.delete(old).catch(() => {});

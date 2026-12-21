@@ -35,7 +35,7 @@ function chime() {
   setTimeout(() => ctx.close(), 600);
 }
 
-/* ---------------- pomodoro ---------------- */
+/* pomodoro */
 
 function pomoEnsure(d) {
   d.focus = d.focus || 25;
@@ -52,7 +52,7 @@ const pomoSkip = new Map(); // widget id -> skip(), for the settings' Skip butto
 const pomoLen = (d, phase) => (phase === 'focus' ? d.focus : phase === 'long' ? d.long : d.short) * 60;
 const phaseName = (p) => (p === 'focus' ? 'Focus' : p === 'long' ? 'Long break' : 'Break');
 
-/* ---------------- calendar feed ---------------- */
+/* calendar feed */
 
 function inZone(y, m, d, h, min, tz) {
   const guess = new Date(Date.UTC(y, m, d, h, min));
@@ -127,7 +127,7 @@ function onDay(ev, day) {
   return ev.start < to && end > from;
 }
 
-/* ---------------- GitHub contributions ---------------- */
+/* GitHub contributions */
 // Read from github.com/users/<name>/contributions, the same public page the profile shows.
 // Cached for 30 minutes per name so every new tab doesn't ask GitHub again.
 const GH_TTL = 30 * 60 * 1000;
@@ -191,7 +191,6 @@ export const extraWidgets = {
       task.addEventListener('change', () => { d.task = task.value.trim(); api.save(); });
       dots.hidden = d.showDots === false;
 
-      // A line around the widget's edge, starting at the top middle and running clockwise.
       const card = body.closest('.widget');
       const NS = 'http://www.w3.org/2000/svg';
       const ring = document.createElementNS(NS, 'svg');
@@ -220,18 +219,15 @@ export const extraWidgets = {
         const m = Math.floor(secs / 60), s = secs % 60;
         time.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         phase.textContent = phaseName(run.phase).toUpperCase();
-        // The skip button says exactly where it goes next.
         const next = run.phase !== 'focus' ? 'focus' : ((d.round || 0) + 1) % d.every === 0 ? 'long' : 'short';
         const skipTo = `Skip to ${phaseName(next).toLowerCase()}`;
         if (skipLabel.textContent !== skipTo) { skipLabel.textContent = skipTo; skipBtn.setAttribute('aria-label', skipTo); }
         go.textContent = run.running ? 'Pause' : (secs === total ? 'Start' : 'Resume');
         go.classList.toggle('running', run.running);
         card?.classList.toggle('pm-break', run.phase !== 'focus');
-        // Dots: focus sessions finished in this round of `every`.
         const done = run.phase === 'long' ? d.every : (d.round || 0) % d.every;
         if (dots.childElementCount !== d.every) dots.innerHTML = '<i></i>'.repeat(d.every);
         [...dots.children].forEach((x, i) => x.classList.toggle('on', i < done));
-        // The edge line grows as the session runs.
         ring.querySelector('.pm-ring-line').style.strokeDashoffset = String(100 - (100 * (total - secs)) / total);
         ring.querySelector('.pm-ring-line').style.opacity = secs >= total ? '0' : '1'; // no stray dot before it starts
         const goal = d.goal || 0;
@@ -389,7 +385,6 @@ export const extraWidgets = {
     hideName: true,
     size: '2x2',
     sizes: ['2x2', '2x4', '4x2', '4x4'],
-    // Right-click colours (pastels)
     colors: [
       ['#f6d47a', 'Butter'], ['#f7bfa6', 'Peach'], ['#f5bcd3', 'Rose'], ['#d3c3f3', 'Lavender'],
       ['#b4d8f6', 'Sky'], ['#b5e3c8', 'Mint'], ['#d7e6ad', 'Pistachio'], ['#ece5d8', 'Paper'],
@@ -435,7 +430,7 @@ export const extraWidgets = {
     mount(body, w, api) {
       const d = w.data;
       d.marks = d.marks || {};
-      // Older versions marked days in five colors; now a day is simply marked (a white dot).
+      // Older versions marked days in five colours; now a day is simply marked (a white dot).
       for (const k of Object.keys(d.marks)) d.marks[k] = true;
       let sel = new Date();          // the selected day (today to start)
       let cursor = new Date();       // the month shown in Monthly
@@ -555,7 +550,6 @@ export const extraWidgets = {
       const dayKey = (x) => `${x.getFullYear()}-${x.getMonth()}-${x.getDate()}`;
       let sel = new Date(today.getFullYear(), today.getMonth(), today.getDate());
       let events = null;
-      // the week (Monday first) around the chosen day
       const weekOf = (x) => {
         const mon = new Date(x); mon.setDate(x.getDate() - ((x.getDay() + 6) % 7));
         return [...Array(7)].map((_, i) => { const y = new Date(mon); y.setDate(mon.getDate() + i); return y; });
@@ -590,7 +584,6 @@ export const extraWidgets = {
       function drawList() {
         list.innerHTML = '';
         if (!d.url) {
-          // Not connected yet: the setup sits in the middle of the widget.
           list.innerHTML = '<div class="ev-setup"><p>See your week and the day’s events here.</p><button type="button" class="ev-connect">Connect to calendar</button></div>';
           list.querySelector('button').addEventListener('click', () => api.connect?.());
           return;
@@ -875,7 +868,6 @@ export const extraWidgets = {
         const today = fx.daily[0];
         body.querySelector('.wx2-hl').textContent = today ? `H:${deg(today.high)}  L:${deg(today.low)}` : '';
 
-        // hours ahead (wide and big), or the days strip when the wide size is set to Days
         hours.innerHTML = '';
         const daysStrip = wide && d.mode === 'days';
         if (wide || big) {
@@ -899,7 +891,6 @@ export const extraWidgets = {
           }
         }
 
-        // how it feels (tall and big)
         details.innerHTML = '';
         if (tall || big) {
           const uv = today?.uv;
@@ -920,7 +911,6 @@ export const extraWidgets = {
           }
         }
 
-        // the days ahead, with a bar for each day's range (tall and big)
         days.innerHTML = '';
         if (tall || big) {
           const list = fx.daily.slice(0, 4);

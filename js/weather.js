@@ -18,7 +18,6 @@ export async function fetchCurrent(lat, lon, unit = 'celsius') {
   return { temp: c.temperature_2m, code: c.weather_code ?? 0, isDay: c.is_day !== 0 };
 }
 
-// Current conditions, the rest of the day hour by hour, and the next days.
 export async function fetchForecast(lat, lon, unit = 'celsius') {
   const u = new URL(FORECAST);
   u.searchParams.set('latitude', lat.toFixed(3));
@@ -79,7 +78,6 @@ export function currentPosition(timeout = 8000) {
   });
 }
 
-/* ---------- WMO weather codes ---------- */
 
 export function kindOf(code) {
   if (code === 0) return 'clear';
@@ -130,7 +128,6 @@ export function iconSvg(code, isDay = true) {
 }
 
 
-/* ---------------- colour icons (weather widget) ---------------- */
 // Soft, filled icons in the system style: warm sun, pale moon, layered clouds, blue rain.
 const C = {
   sun: '<circle cx="12" cy="12" r="5" fill="url(#wxSun)"/><g stroke="#FFC93C" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.6v1.6M12 19.8v1.6M2.6 12h1.6M19.8 12h1.6M5.4 5.4l1.1 1.1M17.5 17.5l1.1 1.1M5.4 18.6l1.1-1.1M17.5 6.5l1.1-1.1"/></g>',
@@ -162,7 +159,6 @@ export function iconColor(code, isDay = true) {
   }
   return `<svg viewBox="0 0 24 24" aria-hidden="true">${DEFS}${b}</svg>`;
 }
-// The sky behind the default weather widget.
 export function skyOf(code, isDay = true) {
   const k = kindOf(code);
   if (!isDay) return k === 'clear' || k === 'partly' ? 'night' : k === 'storm' ? 'storm' : 'night-cloud';

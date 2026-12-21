@@ -54,9 +54,7 @@ export function hslToRgb(h, sat, l) {
 }
 
 
-/** A swatch drawn like the clock: lighter at the top, deeper at the bottom. */
 export const swatchBg = (c) => `linear-gradient(to bottom, color-mix(in srgb, ${c} 55%, #fff), ${c} 60%, color-mix(in srgb, ${c} 78%, #000))`;
-/** Default and Dark, the two choices before the wallpaper's five. */
 export const BASE_SWATCHES = [
   { id: 'white', label: 'White', bg: 'linear-gradient(to bottom, #fff, #c4eaec)' },
   { id: 'dark', label: 'Dark', bg: 'linear-gradient(to bottom, #2a3034, #16191c)' },
