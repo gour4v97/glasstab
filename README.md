@@ -10,6 +10,7 @@ A New Tab extension for Chrome and Brave: anime wallpapers, a big clock, widgets
 - Widgets on a grid: to-do, Pomodoro, sticky notes, world clock, weather, calendar, Gmail accounts, GitHub, GitLab, Jira, Pinterest and more. Resize them from the corner grip or the gear menu.
 - Search apps and the web from one pill — start typing, or press `/`. Engines include Google, Claude, ChatGPT, Gemini (prompt prefilled), YouTube, GitHub and others.
 - Keep watching: tracks progress on Prime Video, Netflix and JioHotstar locally, so you can resume from the new tab page.
+- Bookmarks button in the top-right corner: your bookmarks bar and folders, with search.
 - Built-in Notes (`index.html#notes`), starred notes pinned first.
 - Optional 3D wallpaper engine (`engine.html`): downloads a ~27 MB Depth Anything V2 Small model and runs it on-device via ONNX Runtime Web, so the clock can sit behind the foreground of your own photos.
 - Settings → Backup exports and imports your apps, modes, widgets, notes and settings as JSON.
@@ -47,6 +48,7 @@ Settings, apps, notes, widgets, watch progress and custom wallpapers live in `ch
 | --- | --- |
 | `storage`, `unlimitedStorage` | Save settings, notes, widgets, watch progress and custom wallpapers locally |
 | `favicon` | Show browser favicons for your apps |
+| `bookmarks` | Show your browser bookmarks in the top-right panel (read only, never stored) |
 | `geolocation` | Optional local weather, only if you choose *Use my location* |
 | `identity` | Optional Pinterest sign-in for the Pinterest widget |
 | `<all_urls>` | Resolve site icons, read Keep Watching progress on streaming tabs, prefill Gemini prompts |

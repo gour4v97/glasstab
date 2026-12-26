@@ -16,6 +16,7 @@ import { loadGoogleAccounts } from './google-widget.js';
 import { checkForUpdate, dismissUpdate, currentVersion, REPO } from './updates.js';
 import { canUpdateInPlace, installUpdate, forgetFolder, folderName, JUST_UPDATED } from './updater.js';
 import { pictureColors, clockFillFor, swatchBg, BASE_SWATCHES } from './palette.js';
+import { initBookmarks } from './bookmarks.js';
 import { initCursor, CREW_COLORS } from './cursor.js';
 
 // Built-in Notes app: a tile like any other, opening the notes overlay (index.html#notes).
@@ -420,9 +421,10 @@ function renderProfiles() {
 // The top bar keeps its height at any size, giving things up as the window narrows:
 // 1. the mode switch shrinks to one round button (tap to open it),
 // 2. the small clock drops the date,
-// 3. the night button goes, then 4. the widgets button, and the small clock moves to the right end.
+// 3. the night button goes, then 4. the widgets button,
+// 5. with the small clock, the bookmarks button too, and the clock moves to the right end.
 // The small clock stays centred until then.
-const TB_CLASSES = ['tb-compact', 'tb-no-date', 'tb-no-night', 'tb-no-widgets', 'tb-clock-right'];
+const TB_CLASSES = ['tb-compact', 'tb-no-date', 'tb-no-night', 'tb-no-widgets', 'tb-no-bookmarks', 'tb-clock-right'];
 function fitTopbar() {
   const body = document.body, nav = $('#profiles'), time = $('.time');
   if (!state || !time) return;
@@ -443,11 +445,12 @@ function fitTopbar() {
   const timeOnly = mini ? span([clockEl]) : 0;
   const levels = mini
     ? [[], ['tb-compact'], ['tb-compact', 'tb-no-date'], ['tb-compact', 'tb-no-date', 'tb-no-night'],
-      ['tb-compact', 'tb-no-date', 'tb-no-night', 'tb-no-widgets', 'tb-clock-right']]
+      ['tb-compact', 'tb-no-date', 'tb-no-night', 'tb-no-widgets'],
+      ['tb-compact', 'tb-no-date', 'tb-no-night', 'tb-no-widgets', 'tb-no-bookmarks', 'tb-clock-right']]
     : [[], ['tb-compact'], ['tb-compact', 'tb-no-night'], ['tb-compact', 'tb-no-night', 'tb-no-widgets']];
   const fits = (lv) => {
     const left = lv.includes('tb-compact') ? smallNav : fullNav;
-    const nBtn = (lv.includes('tb-no-night') ? 0 : 1) + (lv.includes('tb-no-widgets') ? 0 : 1);
+    const nBtn = (lv.includes('tb-no-night') ? 0 : 1) + (lv.includes('tb-no-widgets') ? 0 : 1) + (lv.includes('tb-no-bookmarks') ? 0 : 1);
     const right = nBtn ? nBtn * btn + (nBtn - 1) * btnGap : 0;
     if (!mini) return pad + left + room + right + pad <= W;
     const cw = lv.includes('tb-no-date') ? timeOnly : withDate;
@@ -540,6 +543,8 @@ $('#widgetsBtn').addEventListener('click', () => {
   applyWidgetsShown();
   save();
 });
+
+initBookmarks($('#bookmarksBtn'), $('#bookmarksPanel'));
 
 function applyNight() {
   document.body.classList.toggle('night', !!state.settings.night);

@@ -32,6 +32,9 @@
 
   <header class="topbar">
     <nav class="profiles" id="profiles" aria-label="Mode"></nav>
+    <button class="round-btn" id="bookmarksBtn" title="Bookmarks" aria-label="Bookmarks" aria-expanded="false" aria-controls="bookmarksPanel">
+      <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M6.5 5.5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v15L12 16.4 6.5 20.5z"/></svg>
+    </button>
     <button class="round-btn" id="widgetsBtn" title="Show widgets" aria-label="Show widgets" aria-pressed="true">
       <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></g></svg>
     </button>
@@ -39,6 +42,11 @@
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a.7.7 0 0 0-.9-.9A9.9 9.9 0 1 0 21.1 15.5a.7.7 0 0 0-.9-.9Z"/></svg>
     </button>
   </header>
+
+  <section class="bm-panel" id="bookmarksPanel" aria-label="Bookmarks" hidden>
+    <input type="text" placeholder="Search bookmarks" aria-label="Search bookmarks" autocomplete="off" spellcheck="false">
+    <div class="bm-list"></div>
+  </section>
 
   <footer class="dock-wrap">
    <div class="dock-stack" id="dockStack">
